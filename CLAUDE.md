@@ -9,13 +9,14 @@ This is not the portfolio. The portfolio is https://singularity0.vip and stays s
 - Short, lowercase commit messages that say what changed.
 
 ## Files
-- `index.html` markup plus every SVG symbol (Nog, stickers, project scenes, the computer)
-- `styles.css` all styles, tokens on `:root`
-- `main.js` generated art, always-on behaviour, then everything motion inside `if (mo)`
-- `vendor/` GSAP 3.15.1 (+ ScrollTrigger, SplitText, DrawSVG, Draggable, Inertia, CustomEase) and Lenis 1.3.32
+Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. Vercel detects it as a Vite project.
+- `index.html` head, fonts and the script that turns motion on. The build prerenders the page into it.
+- `src/sections/` one component per section, each with its own markup and motion
+- `src/components/` shared parts: stickers, tapes, menu, Nog in the corner, click spark, smooth scroll
+- `src/art/` every drawing in its own file. `Sprite.tsx` mounts the shared ones once, and `<use href="#id">` reuses them. `generated.ts` is the art drawn by code: one seed, fixed order.
+- `src/lib/` GSAP setup, the one Lenis instance, looping motion, site state (toast, copy, form choice)
+- `src/styles.css` all styles, tokens on `:root`
 - `PROMPT.md` the build brief for the next version
-
-No build step. Run with `npx serve .`, deploy by pointing Vercel at the repo.
 
 ## Design
 - Colours: yellow #FFE600 (lead), ink #0B0A12, pink #FF2D6F, cyan #35D6FF, lime #B8FF1F, balloon blue #4F9BFF, white. No orange, no purple gradients.
@@ -25,6 +26,10 @@ No build step. Run with `npx serve .`, deploy by pointing Vercel at the repo.
 
 ## Motion
 - Pinned scenes are a tall `.scene` with a sticky `.stage` (`--len` = height in svh). Do not use ScrollTrigger `pin`.
+- Motion goes in `useGSAP` with a scope, behind `canMove()`. Return a cleanup for listeners and tickers.
+- Inside a scope, string selectors only find children. Use the ref for the section itself.
+- Anything that loops forever goes through `src/lib/loops.ts`, so the pause button can stop it.
+- Ids are shared by the whole page, so a duplicate id breaks things far away.
 - GSAP folds CSS `rotate` / `translate` into its own transform, so set absolute start and end values on elements that have them.
 - Animate transform, opacity and clip-path only.
 - `prefers-reduced-motion` gets a complete static page. Everything must work with `.mo` removed.

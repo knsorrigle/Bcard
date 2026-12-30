@@ -1,0 +1,132 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import { Blobs } from '../art/Blobs'
+import { NogFace } from '../art/icons'
+import { QrCode } from '../art/QrCode'
+import { Sticker } from '../components/Sticker'
+import { canMove, EMAIL, finePointer } from '../lib/env'
+import { gsap, useGSAP } from '../lib/gsap'
+import { useSite } from '../lib/site'
+import { useHeadingReveal } from '../lib/useHeadingReveal'
+
+export function Card() {
+  const root = useRef<HTMLElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const card = useRef<HTMLSpanElement>(null)
+  const [turns, setTurns] = useState(0)
+  const { copy } = useSite()
+  const qrUp = turns % 2 === 1
+
+  useHeadingReveal(heading)
+  useGSAP(
+    () => {
+      if (!canMove()) return
+      const trigger = root.current
+      const passing = { trigger, start: 'top bottom', end: 'bottom top', scrub: true }
+      gsap.fromTo(
+        '#fw',
+        { rotationY: -400, rotationZ: -24, y: 240, scale: 0.5 },
+        {
+          rotationY: 0,
+          rotationZ: 0,
+          y: 0,
+          scale: 1,
+          ease: 'power2.out',
+          scrollTrigger: { trigger, start: 'top 60%', end: 'top -5%', scrub: 0.8 },
+        },
+      )
+      gsap.fromTo('.b1', { y: -120, rotation: -12 }, { y: 120, rotation: 8, ease: 'none', scrollTrigger: passing })
+      gsap.fromTo('.b2', { y: 160 }, { y: -90, ease: 'none', scrollTrigger: passing })
+    },
+    { scope: root },
+  )
+
+  const flip = () => {
+    button.current!.classList.remove('mv')
+    setTurns(turns + 1)
+  }
+  // The card leans towards the mouse. Straight to the DOM, because this fires on every move.
+  const lean = (e: PointerEvent) => {
+    if (qrUp || !canMove() || !finePointer()) return
+    const b = button.current!.getBoundingClientRect()
+    button.current!.classList.add('mv')
+    card.current!.style.setProperty('--ry', ((e.clientX - b.left) / b.width - 0.5) * 34 + 'deg')
+    card.current!.style.setProperty('--rx', (0.5 - (e.clientY - b.top) / b.height) * 24 + 'deg')
+  }
+  const settle = () => {
+    if (qrUp) return
+    button.current!.classList.remove('mv')
+    card.current!.style.removeProperty('--rx')
+    card.current!.style.removeProperty('--ry')
+  }
+
+  return (
+    <section ref={root} id="card">
+      <Blobs />
+      <div className="t">
+        <h2 ref={heading} className="stk">
+          Take my card
+        </h2>
+        <p>
+          Flip it, then point your phone camera at the code. It saves my name, email and portfolio straight to your
+          contacts.
+        </p>
+        <div className="bs">
+          <button className="b" id="fb" onClick={flip}>
+            {qrUp ? 'Flip back' : 'Flip it'}
+          </button>
+          <button className="b yl" onClick={() => copy(EMAIL, 'Email copied')}>
+            Copy email
+          </button>
+        </div>
+      </div>
+      <div className="c">
+        <button
+          ref={button}
+          id="flip"
+          aria-label="Business card. Rohith A, creative technologist, Bangalore. Press to flip."
+          onClick={flip}
+          onPointerMove={lean}
+          onPointerLeave={settle}
+        >
+          <span id="fw">
+            {/* QR side sits dead flat so a camera can read it. */}
+            <span
+              ref={card}
+              id="fi"
+              style={{ '--f': `${turns * 180}deg`, ...(qrUp && { '--rx': '0deg', '--ry': '0deg' }) }}
+            >
+              <span className="fc f1" aria-hidden={qrUp}>
+                <b>
+                  Rohith A<br />
+                  Bangalore, India
+                </b>
+                <NogFace className="hd" />
+                <svg className="w1" viewBox="0 0 1200 340" aria-hidden="true">
+                  <use href="#word" />
+                  <use href="#ringO" x="218" />
+                </svg>
+              </span>
+              <span className="fc f2">
+                <span className="q">
+                  <QrCode />
+                </span>
+                <dl>
+                  <dt>Name</dt>
+                  <dd>Rohith A</dd>
+                  <dt>Does</dt>
+                  <dd>Design, code, launch</dd>
+                  <dt>Email</dt>
+                  <dd>{EMAIL}</dd>
+                  <dt>Portfolio</dt>
+                  <dd>singularity0.vip</dd>
+                </dl>
+              </span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <Sticker art="px" tilt={-12} size="clamp(70px,7vw,110px)" place={{ left: '43%', top: '9%' }} />
+    </section>
+  )
+}
