@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "functions": { "api/*.ts": { "maxDuration": 15 } },
+  "headers": [
+    {
+      "source": "/rohith-a.vcf",
+      "headers": [{ "key": "Content-Type", "value": "text/vcard; charset=utf-8" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
