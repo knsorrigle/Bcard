@@ -35,8 +35,10 @@ export function App() {
           <Rush />
         </div>
         <Night />
-        <Manifesto />
-        <Computer />
+        <div className="turn">
+          <Manifesto />
+          <Computer />
+        </div>
         <Card />
         <Work />
         <Services />

@@ -52,7 +52,7 @@ export function Services() {
   const peek = useRef<HTMLDivElement>(null)
   const { setNeed } = useSite()
 
-  useHeadingReveal(heading, 'right')
+  useHeadingReveal(heading)
   useScene(
     (_, contextSafe) => {
       if (!canMove()) return
@@ -63,7 +63,7 @@ export function Services() {
           skewX: -24,
           stagger: 0.12,
           ease: 'power3.out',
-          scrollTrigger: { trigger: row, start: 'top 104%', end: 'top 66%', scrub: 0.3, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: row, start: 'top 106%', end: 'top 74%', scrub: true, invalidateOnRefresh: true },
         })
       })
       if (!finePointer()) return

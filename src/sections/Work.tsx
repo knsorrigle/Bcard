@@ -47,7 +47,7 @@ export function Work() {
   const drive = useRef<gsap.core.Tween>(null)
   const comic = useRef<ComicHandle>(null)
 
-  useHeadingReveal(heading, 'right')
+  useHeadingReveal(heading)
   useScene(
     () => {
       if (!canMove()) return
@@ -68,7 +68,7 @@ export function Work() {
           trigger: root.current,
           start: 'top bottom',
           end: 'top top',
-          scrub: 0.35,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       })
@@ -79,10 +79,10 @@ export function Work() {
         const panel = focused.closest<HTMLElement>('.pn')
         const sideways = document.documentElement.classList.contains('hz')
         if (!focused.matches(':focus-visible') || focused.closest('dialog') || (panel && sideways)) return
-        if (section.getBoundingClientRect().top > 0) scrollToTarget(section, { duration: 0.5 })
-        if (!panel) return
         // After the browser has done its own scrolling.
         requestAnimationFrame(() => {
+          if (section.getBoundingClientRect().top > 0) scrollToTarget(section, { duration: 0.5 })
+          if (!panel) return
           const row = strip.current!
           const edge = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft)
           row.scrollTo({ left: row.scrollLeft + panel.getBoundingClientRect().left - edge })
@@ -107,25 +107,25 @@ export function Work() {
             trigger: section,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.35,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         })
         drive.current = tween
 
-        // Past the last panel the strip lets go and leaves the way it was heading.
+        // Past the last panel the strip lets go and keeps going the way it was heading, no faster and no slower.
         gsap.fromTo(
           ride,
           { x: 0 },
           {
-            x: () => -innerHeight - innerWidth * 0.6,
-            ease: (p) => (p * innerHeight + p * p * innerWidth * 0.6) / (innerHeight + innerWidth * 0.6),
+            x: () => -innerHeight,
+            ease: 'none',
             immediateRender: false,
             scrollTrigger: {
               trigger: section,
               start: 'bottom bottom',
               end: 'bottom top',
-              scrub: 0.35,
+              scrub: true,
               invalidateOnRefresh: true,
             },
           },

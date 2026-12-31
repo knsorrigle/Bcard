@@ -147,19 +147,19 @@ export function Talk() {
     () => {
       if (!canMove()) return
       gsap.from('.bl', {
-        y: 420,
-        rotation: () => gsap.utils.random(-50, 50),
-        scale: 0.3,
+        y: 160,
+        rotation: () => gsap.utils.random(-40, 40),
+        scale: 0.5,
         transformOrigin: '50% 50%',
-        duration: 1.3,
-        stagger: 0.09,
+        duration: 1,
+        stagger: 0.05,
         ease: 'elastic.out(1,.5)',
-        scrollTrigger: { trigger: '#say', start: 'top 78%' },
+        scrollTrigger: { trigger: '#say', start: 'top 102%' },
       })
       gsap.from('#wig path', {
         drawSVG: '50% 50%',
         ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top 70%', end: 'bottom 80%', scrub: 0.5 },
+        scrollTrigger: { trigger: root.current, start: 'top 70%', end: 'bottom 80%', scrub: true },
       })
 
       return inflate(root.current!.querySelector('#say')!)

@@ -5,12 +5,17 @@ import { scrollVelocity } from './scroll'
 
 type Props = Parameters<typeof Lanyard>[0]
 
-/** Building the card takes a moment, so that waits until the page stands still, or until the card is about to show. */
-const calm = (section: HTMLElement) =>
+/**
+ * Building the card stops everything for a moment, so that only happens while the page stands still. Somebody who never
+ * stops scrolling gets the CSS card.
+ */
+const calm = () =>
   new Promise<void>((go) => {
+    let still = 0
     const look = () => {
-      if (Math.abs(scrollVelocity()) < 0.5 || section.getBoundingClientRect().top < innerHeight * 1.6) go()
-      else setTimeout(look, 120)
+      still = Math.abs(scrollVelocity()) < 0.5 ? still + 1 : 0
+      if (still > 4) go()
+      else setTimeout(look, 100)
     }
     look()
   })
@@ -34,12 +39,12 @@ export function useLanyard(section: RefObject<HTMLElement | null>) {
         near.disconnect()
         import('../components/lanyard/Lanyard')
           .then(async (m) => {
-            await calm(section.current!)
+            await calm()
             if (alive) setCard(() => m.default)
           })
           .catch(() => {})
       },
-      { rootMargin: '400% 0px' },
+      { rootMargin: '600% 0px' },
     )
     const fit = () => {
       near.disconnect()

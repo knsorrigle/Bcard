@@ -3,19 +3,24 @@ import { gsap } from './gsap'
 const CELL = 19
 const ANGLE = (24 * Math.PI) / 180
 /** Drawings in one print. Shown for about two screen frames each, like cartoons. */
-const FRAMES = 28
+const FRAMES = 20
 
 /**
- * A panel prints itself: blank paper, then pink and blue dots a little out of register, then the picture
- * swells through until the dots meet. From the dot grid of the React Bits PixelTransition, turned into a halftone.
+ * A panel finishes printing in front of the visitor. It arrives as a coarse halftone, the picture already showing
+ * through the dots of a pink plate, and the dots swell until they meet. Never as blank paper, because then a quick
+ * scroll shows nothing but white boxes. From the dot grid of the React Bits PixelTransition, turned into a halftone.
  * All those dots are too much to draw while the page moves, so the frames are drawn ahead and played back like a film.
  * Returns the cleanup.
  */
 export function printIn(panel: HTMLElement) {
-  panel.classList.add('blank')
   let run: gsap.core.Tween | undefined
   let film: Film | undefined
-  const load = () => (film ??= borrow(panel.clientWidth, panel.clientHeight))
+  let sheet: Sheet | undefined
+  const load = () => {
+    if (film) return
+    film = borrow(panel.clientWidth, panel.clientHeight)
+    sheet = lay(panel, film)
+  }
   // Not during the entrance of the page, that one needs every frame.
   const soon = setTimeout(load, 3000)
   const watch = new IntersectionObserver(
@@ -23,19 +28,21 @@ export function printIn(panel: HTMLElement) {
       if (!entry.isIntersecting) return
       watch.disconnect()
       clearTimeout(soon)
-      run = print(panel, load())
+      // Scrolled here before the plates were ready: then it is simply printed.
+      if (!film || !sheet) return
+      run = print(sheet, film)
       // Panels that arrive together print left to right.
       run.delay((Math.max(0, entry.boundingClientRect.left) / innerWidth) * 0.15)
     },
-    { threshold: 0.22 },
+    { threshold: 0.3 },
   )
   watch.observe(panel)
   return () => {
     clearTimeout(soon)
     watch.disconnect()
     run?.progress(1)
+    sheet?.canvas.remove()
     film?.giveBack()
-    panel.classList.remove('blank')
   }
 }
 
@@ -92,27 +99,23 @@ function shoot(w: number, h: number, onEmpty: () => void): Film {
     canvas.width = w * dpr
     canvas.height = h * dpr
     ctx.scale(dpr, dpr)
-    const plate = (at: number, dx: number, dy: number, size: number) => {
+    const plate = (dx: number, dy: number, size: (wait: number) => number) => {
       for (const { x, y, wait } of dots) {
-        const r = gsap.utils.clamp(0, 1, (at - wait) / 0.42) * size
-        if (r < 0.4) continue
         // One circle at a time. A single path with all of them takes longer to fill.
         ctx.beginPath()
-        ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
+        ctx.arc(x + dx, y + dy, size(wait) * FULL, 0, Math.PI * 2)
         ctx.fill()
       }
     }
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, w, h)
-    // The three plates run one after the other.
-    const at = t * 2.02
-    ctx.fillStyle = blue
-    plate(at, -3, 2, FULL * 0.62)
-    ctx.globalCompositeOperation = 'multiply'
+    // How far each dot is: the ones by the corner the paper feeds from go first.
+    const done = (wait: number) => gsap.utils.clamp(0, 1, t * 1.6 - wait * 0.6)
     ctx.fillStyle = pink
-    plate(at - 0.22, 3, -2, FULL * 0.62)
+    ctx.fillRect(0, 0, w, h)
+    // The blue plate is a little out of register, and slips into place as the picture closes over it.
+    ctx.fillStyle = blue
+    plate(-4 * (1 - t), 3 * (1 - t), (wait) => 0.68 + 0.32 * done(wait))
     ctx.globalCompositeOperation = 'destination-out'
-    plate(at - 0.6, 0, 0, FULL)
+    plate(0, 0, (wait) => 0.62 + 0.38 * done(wait))
     return canvas
   }
 
@@ -139,7 +142,10 @@ function shoot(w: number, h: number, onEmpty: () => void): Film {
   }
 }
 
-function print(panel: HTMLElement, film: Film) {
+type Sheet = { canvas: HTMLCanvasElement; show: (frame: number) => void }
+
+/** The unfinished print on top of the picture. */
+function lay(panel: HTMLElement, film: Film): Sheet {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
   canvas.className = 'ink'
@@ -147,24 +153,25 @@ function print(panel: HTMLElement, film: Film) {
   canvas.width = film.w
   canvas.height = film.h
   ctx.globalCompositeOperation = 'copy'
-
-  const at = { frame: 0 }
   let shown = -1
-  const show = () => {
-    const next = Math.min(FRAMES - 1, Math.floor(at.frame))
+  const show = (at: number) => {
+    const next = Math.min(FRAMES - 1, Math.floor(at))
     if (next === shown) return
     shown = next
     ctx.drawImage(film.frame(next), 0, 0)
   }
-  show()
+  show(0)
   panel.append(canvas)
-  panel.classList.remove('blank')
+  return { canvas, show }
+}
 
+function print({ canvas, show }: Sheet, film: Film) {
+  const at = { frame: 0 }
   return gsap.to(at, {
     frame: FRAMES,
-    duration: 1.15,
+    duration: 0.8,
     ease: 'power1.in',
-    onUpdate: show,
+    onUpdate: () => show(at.frame),
     onComplete: () => {
       canvas.remove()
       film.giveBack()

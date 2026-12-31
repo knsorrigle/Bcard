@@ -316,8 +316,10 @@ export default function Lanyard({ slot, qrUp, onFlip, onReady, onFail }: Props) 
         if (!width || !spot.height) return
         const unit = spot.height / CARD.height
         const tall = height / unit
-        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
-        renderer.setSize(width, height, false)
+        // Smooth edges take four times the memory, so not every pixel of the sharpest screens.
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5))
+        // The section may still be small, on its way out of the computer. The picture is made for its full size.
+        renderer.setSize(box.offsetWidth, box.offsetHeight, false)
         camera.aspect = width / height
         camera.fov = FOV
         camera.position.set(0, 0, tall / 2 / Math.tan((FOV * Math.PI) / 360))
@@ -425,6 +427,12 @@ export default function Lanyard({ slot, qrUp, onFlip, onReady, onFail }: Props) 
         { threshold: [0, 0.4] },
       )
       watch.observe(box)
+      // A picture this size is a lot of graphics memory, and the rest of the page needs it more.
+      const near = new IntersectionObserver(
+        ([entry]) => (entry.isIntersecting ? frame() : renderer.setSize(1, 1, false)),
+        { rootMargin: '60% 0px' },
+      )
+      near.observe(box)
       // The first picture is the slow one: shaders to build, textures to send. Get it over with while nobody looks.
       renderer.render(scene, camera)
       renderer.clear()
@@ -435,6 +443,7 @@ export default function Lanyard({ slot, qrUp, onFlip, onReady, onFail }: Props) 
         turnTo.current = null
         resize.disconnect()
         watch.disconnect()
+        near.disconnect()
         removeEventListener('pointermove', onLook)
         dispose()
         renderer.dispose()

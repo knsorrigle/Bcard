@@ -41,7 +41,7 @@ export function Podium() {
   const root = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
-  useHeadingReveal(heading, 'right')
+  useHeadingReveal(heading)
   useScene(
     () => {
       if (!canMove()) return
@@ -51,7 +51,7 @@ export function Podium() {
         gsap
           .timeline({
             defaults: { ease: 'power2.out', duration: 1 },
-            scrollTrigger: { trigger: banner, start: 'top 108%', end: 'top 58%', scrub: 0.3 },
+            scrollTrigger: { trigger: banner, start: 'top 114%', end: 'top 70%', scrub: true },
           })
           .from(parts('.fr'), { x: () => innerWidth * 1.05, skewX: -14 }, 0)
           .from(parts('.fr>svg:not(.pt)'), { x: () => innerWidth * 0.6, stagger: 0.1 }, 0.1)
@@ -63,7 +63,7 @@ export function Podium() {
           duration: 0.26,
           ease: 'power3.in',
           onComplete: () => play('slam'),
-          scrollTrigger: { trigger: banner, start: 'top 54%' },
+          scrollTrigger: { trigger: banner, start: 'top 74%' },
         })
       })
 

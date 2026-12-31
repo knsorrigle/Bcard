@@ -21,7 +21,8 @@ export function ScrollEngine() {
       const target = link && document.getElementById(link.hash.slice(1))
       if (!target) return
       e.preventDefault()
-      scrollToTarget(link.hash === '#top' ? 0 : target)
+      // The headline section is held in place inside .turn, so its own position says nothing.
+      scrollToTarget(link.hash === '#top' ? 0 : (target.closest<HTMLElement>('.turn') ?? target))
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
