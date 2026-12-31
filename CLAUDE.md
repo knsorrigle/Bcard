@@ -19,7 +19,8 @@ Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. 
 - `PROMPT.md` the build brief for the next version
 
 ## Design
-- Colours: yellow #FFE600 (lead), ink #0B0A12, pink #FF2D6F, cyan #35D6FF, lime #B8FF1F, balloon blue #4F9BFF, white. No orange, no purple gradients.
+- Colours: blue #4F9BFF (lead floods), lime #B8FF1F (accent on ink, main buttons), ink #0B0A12, pink #FF2D6F, cyan #35D6FF, white. No yellow, no orange, no purple gradients.
+- Change colours through the role tokens at the top of `src/styles.css` (`--lead`, `--pop`, `--card`, `--spray`, `--cta`, `--balloon`). Pink on the lead blue is unreadable, so spray tags there use lime.
 - Type: Dela Gothic One (display), Onest (body), Sedgwick Ave Display (spray tags only).
 - Art is flat SVG with thick ink outlines and one shadow plane. Buttons have a 4px ink border and a hard offset shadow.
 - Nog is the mascot: black hole head, pink accretion ring, deadpan eyes, pink hoodie. He is always unimpressed.

@@ -23,7 +23,7 @@ export const Letters = () => (
       <g transform="translate(115 170)">
         <g transform="scale(.72 1)" fill="none">
           <g className="spin" style={{ '--t': '9s' }}>
-            <circle r="104" stroke="#FFE600" strokeWidth="12" strokeDasharray="250 26 90 22 240 26" />
+            <circle r="104" stroke="var(--pop)" strokeWidth="12" strokeDasharray="250 26 90 22 240 26" />
           </g>
           <g className="spin" style={{ '--t': '6s' }}>
             <circle r="86" stroke="#FF2D6F" strokeWidth="9" strokeDasharray="120 18 200 20 160 23" />

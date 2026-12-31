@@ -20,7 +20,7 @@ const skyline = (top: [number, number], lit: number) => {
     out.push({ x, y: h, width: w + 1, height: 760 - h })
     for (let a = x + 12; a < x + w - 14; a += 20)
       for (let y = h + 16; y < 610; y += 28)
-        if (r(0, 1) < lit) out.push({ x: a, y, width: 9, height: 13, fill: r(0, 1) < 0.75 ? '#FFE600' : '#35D6FF' })
+        if (r(0, 1) < lit) out.push({ x: a, y, width: 9, height: 13, fill: r(0, 1) < 0.75 ? 'var(--pop)' : '#35D6FF' })
     x += w
   }
   return out
@@ -45,7 +45,7 @@ export const keys = Array.from({ length: 60 }, (_, n) => {
 
 /** Jagged comic shards around a centre. `keep` drops the angles that should stay empty. */
 const burst = (n: number, r0: number, r1: number, keep: (angle: number) => boolean = () => true) => {
-  const colours = ['#FF2D6F', '#FFE600', '#35D6FF', '#B8FF1F', '#fff', '#0B0A12', '#4F9BFF']
+  const colours = ['#FF2D6F', 'var(--pop)', '#35D6FF', '#B8FF1F', '#fff', '#0B0A12', '#4F9BFF']
   const out: Shard[] = []
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + r(-0.06, 0.06)

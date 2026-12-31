@@ -12,7 +12,7 @@ const SERVICES = [
     text: 'For a business that wants people to remember it after they close the tab.',
     need: 'a brand site',
     art: 'cafe',
-    colour: '#FFE600',
+    colour: 'var(--lead)',
   },
   {
     name: 'Landing pages',

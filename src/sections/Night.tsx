@@ -9,7 +9,7 @@ const BUBBLES = [
   { line: 'shipped.', time: 'good morning' },
 ]
 
-/** Nog works through the night, then a yellow planet rises and becomes the next section. */
+/** Nog works through the night, then a planet in the lead colour rises and becomes the next section. */
 export function Night() {
   const root = useRef<HTMLElement>(null)
   const [bubble, setBubble] = useState(0)

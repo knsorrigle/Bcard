@@ -1,5 +1,11 @@
 :root {
-  --y: #ffe600;
+  --lead: #4f9bff; /* the floods: hero, headline, footer */
+  --pop: #b8ff1f; /* the accent on ink */
+  --card: #b8ff1f; /* the card section, and the flood that leads into it */
+  --spray: var(--pop); /* spray tags and the lasso, on the lead colour */
+  --cta: var(--pop); /* main buttons on the lead colour */
+  --balloon: #ff2d6f; /* SAY HI */
+  --lead-tint: color-mix(in srgb, var(--lead) 48%, #fff);
   --k: #0b0a12;
   --w: #fff;
   --p: #ff2d6f;
@@ -95,7 +101,7 @@ svg {
   background: var(--p);
 }
 .b.yl {
-  background: var(--y);
+  background: var(--lead);
 }
 .b.pk:hover,
 .b.yl:hover {
@@ -291,7 +297,7 @@ svg {
 /* hero */
 #top {
   position: relative;
-  background: linear-gradient(var(--y) 0 82%, var(--k) 82%);
+  background: linear-gradient(var(--lead) 0 82%, var(--k) 82%);
   overflow: hidden;
 }
 #rays {
@@ -301,7 +307,7 @@ svg {
   width: 220vmax;
   height: 220vmax;
   translate: -50% -50%;
-  background: repeating-conic-gradient(#fff27a 0 7.5deg, transparent 0 15deg);
+  background: repeating-conic-gradient(var(--lead-tint) 0 7.5deg, transparent 0 15deg);
   border-radius: 50%;
   clip-path: circle(50%);
 }
@@ -320,7 +326,7 @@ svg {
   align-items: center;
   gap: 14px;
   padding: 12px var(--g);
-  background: var(--y);
+  background: var(--lead);
 }
 .me {
   display: flex;
@@ -373,7 +379,7 @@ svg {
 }
 .tape {
   border-block: 4px solid var(--k);
-  background: var(--y);
+  background: var(--lead);
   font: 400 clamp(13px, 1.5vw, 19px)/1 var(--d);
   text-transform: uppercase;
   padding: 11px 0;
@@ -391,7 +397,7 @@ svg {
   box-sizing: content-box;
   height: 100%;
   border: 0;
-  background: var(--y);
+  background: var(--lead);
   padding: 0 calc(var(--g) - 8px) 0 0;
   display: grid;
   place-items: center;
@@ -472,7 +478,7 @@ svg {
 }
 .ic a:hover {
   background: var(--k);
-  color: var(--y);
+  color: var(--pop);
 }
 .ic svg {
   width: 24px;
@@ -501,7 +507,7 @@ svg {
     width: 50%;
   }
   #top {
-    background: var(--y);
+    background: var(--lead);
   }
   #top::after {
     display: none;
@@ -528,7 +534,7 @@ svg {
   top: 50%;
   translate: 0 -50%;
   rotate: -5deg;
-  background: var(--y);
+  background: var(--lead);
   z-index: 1;
 }
 #tapes .z {
@@ -562,7 +568,7 @@ svg {
   height: 260vmax;
   margin-left: -130vmax;
   border-radius: 50%;
-  background: var(--y);
+  background: var(--lead);
   box-shadow:
     0 0 0 1vmax var(--k),
     0 0 0 2.6vmax var(--p),
@@ -573,7 +579,7 @@ html:not(.mo) #planet {
 }
 /* manifesto */
 #hi {
-  background: var(--y);
+  background: var(--lead);
   padding: clamp(60px, 9vw, 140px) var(--g) clamp(90px, 12vw, 180px);
   text-align: center;
   position: relative;
@@ -687,12 +693,12 @@ html:not(.mo) #bg2 {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: var(--l);
+  background: var(--card);
   visibility: hidden;
 }
 /* card */
 #card {
-  background: var(--l);
+  background: var(--card);
   position: relative;
   padding: clamp(70px, 9vw, 140px) var(--g) clamp(90px, 12vw, 190px);
   display: grid;
@@ -735,7 +741,7 @@ html:not(.mo) #bg2 {
   font-size: clamp(17px, 1.6vw, 21px);
   max-width: 34ch;
   margin: 26px 0;
-  background: var(--l);
+  background: var(--card);
 }
 #flip {
   all: unset;
@@ -778,7 +784,7 @@ html:not(.mo) #bg2 {
   container-type: inline-size;
 }
 .f1 {
-  background: var(--y);
+  background: var(--lead);
 }
 .f1 > svg.w1 {
   position: absolute;
@@ -825,7 +831,7 @@ html:not(.mo) #bg2 {
   font: 700 3.35cqw/1.3 var(--t);
 }
 .f2 dt {
-  color: var(--y);
+  color: var(--pop);
   font-size: 2.9cqw;
 }
 .f2 dd {
@@ -924,7 +930,7 @@ a.pn:focus-visible {
 }
 @media (hover: hover) {
   .pn:hover .im {
-    outline-color: var(--y);
+    outline-color: var(--pop);
   }
   .pn:hover .pop {
     display: block;
@@ -956,7 +962,7 @@ a.pn:focus-visible {
 .pn h3 {
   font-size: clamp(20px, 2.1vw, 30px);
   margin: 16px 0 6px;
-  color: var(--y);
+  color: var(--pop);
 }
 .pn p {
   font-size: 16px;
@@ -1006,7 +1012,7 @@ a.pn:focus-visible {
 #make > h2 {
   padding: 0 var(--g) 0.6em;
   font-size: clamp(32px, 6vw, 92px);
-  color: var(--y);
+  color: var(--pop);
 }
 .sv {
   all: unset;
@@ -1019,12 +1025,12 @@ a.pn:focus-visible {
   align-items: center;
   width: 100%;
   padding: clamp(20px, 2.5vw, 36px) var(--g);
-  border-top: 4px solid var(--y);
+  border-top: 4px solid var(--pop);
   overflow: hidden;
   isolation: isolate;
 }
 .sv:last-of-type {
-  border-bottom: 4px solid var(--y);
+  border-bottom: 4px solid var(--pop);
 }
 .sv::before {
   content: '';
@@ -1131,7 +1137,7 @@ a.pn:focus-visible {
 .wn b {
   display: block;
   font: 400 clamp(44px, 8.4vw, 132px)/1 var(--d);
-  color: var(--y);
+  color: var(--pop);
 }
 .wn strong {
   display: block;
@@ -1237,7 +1243,7 @@ a.pn:focus-visible {
   -webkit-appearance: none;
   cursor: pointer;
   padding-right: 1.25em;
-  background: var(--y)
+  background: var(--lead)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M2 2l8 9 8-9' fill='none' stroke='%230B0A12' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E")
     no-repeat right 0.35em center/.55em;
   text-overflow: ellipsis;
@@ -1257,7 +1263,7 @@ a.pn:focus-visible {
 /* footer */
 footer {
   background: var(--k);
-  color: var(--y);
+  color: var(--pop);
   position: relative;
 }
 #glow {
@@ -1277,7 +1283,7 @@ footer {
   height: auto;
 }
 .end {
-  background: var(--y);
+  background: var(--lead);
   color: var(--k);
   padding: clamp(6px, 1vw, 16px) var(--g) clamp(26px, 3.4vw, 50px);
   position: relative;
@@ -1313,7 +1319,7 @@ footer {
   width: 100%;
 }
 footer .tape {
-  border-color: var(--y);
+  border-color: var(--pop);
   border-top: 0;
   background: var(--k);
 }
@@ -1327,7 +1333,7 @@ footer .tape {
   text-decoration: none;
   padding: 28px 8px;
   text-align: center;
-  border-left: 4px solid var(--y);
+  border-left: 4px solid var(--pop);
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -1336,7 +1342,7 @@ footer .tape {
   border: 0;
 }
 .gl a:hover {
-  background: var(--y);
+  background: var(--pop);
   color: var(--k);
 }
 @media (max-width: 640px) {
@@ -1347,7 +1353,7 @@ footer .tape {
     border-left: 0;
   }
   .gl a:nth-child(n + 3) {
-    border-top: 4px solid var(--y);
+    border-top: 4px solid var(--pop);
   }
   .end .bs {
     max-width: 56%;
@@ -1386,7 +1392,7 @@ footer .tape {
   background: none;
 }
 #mn .tp {
-  background: var(--y);
+  background: var(--lead);
   color: var(--k);
   height: clamp(96px, 18vh, 150px);
   overflow: hidden;
@@ -1423,19 +1429,19 @@ footer .tape {
   text-transform: uppercase;
   text-decoration: none;
   padding: 0.3em var(--g);
-  border-top: 4px solid var(--y);
+  border-top: 4px solid var(--pop);
   transition:
     padding 0.25s,
     background-color 0.2s,
     color 0.2s;
 }
 #mn nav a:hover {
-  background: var(--y);
+  background: var(--pop);
   color: var(--k);
   padding-left: calc(var(--g) + 3vw);
 }
 #mn nav a:last-child {
-  border-bottom: 4px solid var(--y);
+  border-bottom: 4px solid var(--pop);
 }
 #mn :focus-visible {
   outline-offset: -8px;
@@ -1447,8 +1453,8 @@ footer .tape {
   translate: -50% 0;
   z-index: 30;
   background: var(--k);
-  color: var(--y);
-  border: 4px solid var(--y);
+  color: var(--pop);
+  border: 4px solid var(--pop);
   border-radius: 12px;
   padding: 12px 18px;
   font: 400 16px/1.2 var(--d);
@@ -1552,4 +1558,20 @@ footer .tape {
   .sv span {
     transition: none;
   }
+}
+
+/* colour roles that depend on the background they sit on */
+#lasso path {
+  stroke: var(--spray);
+}
+#loud {
+  color: var(--spray);
+}
+.bar .b,
+.end .b:not(.pk) {
+  background: var(--cta);
+}
+.bar .b:hover,
+.end .b:not(.pk):hover {
+  background: var(--w);
 }

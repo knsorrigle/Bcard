@@ -6,7 +6,7 @@ export const Mandi = () => (
       <stop offset="1" stopColor="#D6F7FF" />
     </linearGradient>
     <rect width="400" height="400" fill="url(#g4)" />
-    <circle cx="318" cy="82" r="44" fill="#FFE600" className="o4" />
+    <circle cx="318" cy="82" r="44" fill="var(--pop)" className="o4" />
     <path d="M20 96q0-24 26-24 8-24 34-18t26 22q26-2 26 20z" fill="#fff" />
     <path d="M0 178Q100 140 200 172T400 160V400H0Z" fill="#2FB35A" />
     <g stroke="#14703A" strokeWidth="12" fill="none">
@@ -28,7 +28,7 @@ export const Mandi = () => (
       <rect x="314" y="264" width="26" height="126" rx="4" fill="#8E5A28" />
     </g>
     <g transform="rotate(-8 200 320)">
-      <path d="M118 322L150 290H288V354H150Z" fill="#FFE600" className="o" />
+      <path d="M118 322L150 290H288V354H150Z" fill="var(--pop)" className="o" />
       <circle cx="148" cy="322" r="7" fill="#0B0A12" />
       <path
         d="M172 306H204M172 318H204M178 306Q198 306 198 314T178 324L198 340"

@@ -16,7 +16,7 @@ export const HireMe = () => (
       fontFamily="Dela Gothic One,sans-serif"
       fontSize="33"
       textAnchor="middle"
-      fill="#FFE600"
+      fill="var(--pop)"
       stroke="#0B0A12"
       strokeWidth="9"
       strokeLinejoin="round"

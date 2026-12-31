@@ -60,7 +60,7 @@ export const OldComputer = () => (
         <rect x="222" y="82" width="392" height="306" fill="#B8FF1F" />
         <path
           d="M418 240L200 60H290ZM418 240L360 60H460ZM418 240L560 60H660ZM418 240L660 190V290ZM418 240L640 420H540ZM418 240L460 420H360ZM418 240L270 420H190ZM418 240L190 280V180Z"
-          fill="#FFE600"
+          fill="#35D6FF"
         />
         <use href="#head" transform="translate(418 214) scale(1.06)" />
         <text
@@ -99,7 +99,7 @@ export const OldComputer = () => (
     <rect x="170" y="512" width="150" height="50" rx="4" fill="#8C836B" className="o4" />
     <path d="M186 526h118M186 538h118M186 550h118" stroke="#0B0A12" strokeWidth="4" />
     <g transform="rotate(-6 230 520)">
-      <rect x="330" y="478" width="70" height="66" fill="#FFE600" className="o4" />
+      <rect x="330" y="478" width="70" height="66" fill="var(--pop)" className="o4" />
       <path d="M342 498h44M342 512h36M342 526h40" stroke="#0B0A12" strokeWidth="4" />
     </g>
     <path d="M176 600H724L776 672H124Z" fill="#DCD3BC" className="o" />

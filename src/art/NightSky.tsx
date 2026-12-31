@@ -19,10 +19,10 @@ export const NightSky = ({ line, time }: { line: string; time: string }) => (
     </g>
     <g id="nh">
       <g transform="translate(1090 200) rotate(-15)" fill="none">
-        <ellipse rx="230" ry="50" stroke="#FFE600" strokeWidth="20" />
-        <circle r="112" fill="#FFF3B0" />
+        <ellipse rx="230" ry="50" stroke="var(--pop)" strokeWidth="20" />
+        <circle r="112" fill="#fff" />
         <circle r="100" fill="#0B0A12" />
-        <path d="M-230 0A230 50 0 0 0 230 0" stroke="#FFE600" strokeWidth="20" />
+        <path d="M-230 0A230 50 0 0 0 230 0" stroke="var(--pop)" strokeWidth="20" />
         <path d="M-196 4A196 38 0 0 0 196 4" stroke="#FF8A3C" strokeWidth="8" />
       </g>
     </g>
@@ -97,7 +97,7 @@ export const NightSky = ({ line, time }: { line: string; time: string }) => (
       </text>
     </g>
     <g transform="translate(430 566)">
-      <path d="M0 0H56L50 54H6Z" fill="#FFE600" className="o" />
+      <path d="M0 0H56L50 54H6Z" fill="var(--pop)" className="o" />
       <path d="M56 10Q80 10 76 26T52 40" className="n" stroke="#0B0A12" strokeWidth="7" />
       <path d="M18-14q-10-14 0-26M36-14q-10-14 0-26" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" />
     </g>

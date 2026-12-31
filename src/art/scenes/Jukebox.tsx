@@ -5,8 +5,8 @@ export const Jukebox = () => (
     <g fill="#FF5C8F">
       <path d="M200 210L-40 60V-40H40ZM200 210L120 -20H220ZM200 210L300 -20H420V60ZM200 210L420 150V260ZM200 210L-20 160V270ZM200 210L420 340V420H330ZM200 210L-20 350V420H80Z" />
     </g>
-    <path d="M82 384V176Q82 50 200 50T318 176V384Z" fill="#FFE600" className="o" />
-    <path d="M288 380V176Q288 100 240 66Q314 90 314 176V380Z" fill="#E0A800" />
+    <path d="M82 384V176Q82 50 200 50T318 176V384Z" fill="var(--pop)" className="o" />
+    <path d="M288 380V176Q288 100 240 66Q314 90 314 176V380Z" fill="color-mix(in srgb, var(--pop) 78%, #0B0A12)" />
     <path d="M112 246V178Q112 80 200 80T288 178V246Z" fill="#0B0A12" />
     <g className="spin" style={{ '--t': '12s' }}>
       <circle cx="200" cy="170" r="72" fill="#1E7BFF" stroke="#fff" strokeWidth="5" />
@@ -15,7 +15,7 @@ export const Jukebox = () => (
         fill="#3EDB6B"
       />
     </g>
-    <circle cx="200" cy="170" r="13" fill="#FFE600" className="o4" />
+    <circle cx="200" cy="170" r="13" fill="var(--pop)" className="o4" />
     <path
       d="M286 104L262 150L232 162"
       className="n"

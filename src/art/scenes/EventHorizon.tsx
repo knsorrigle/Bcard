@@ -18,13 +18,13 @@ export const EventHorizon = () => (
       <circle cx="250" cy="24" r="2" />
     </g>
     <g transform="translate(170 190) rotate(-16)" fill="none">
-      <ellipse rx="196" ry="50" stroke="#FFE600" strokeWidth="26" />
+      <ellipse rx="196" ry="50" stroke="var(--pop)" strokeWidth="26" />
       <ellipse rx="164" ry="38" stroke="#FF2D6F" strokeWidth="16" />
       <circle r="104" fill="#FF8A3C" />
-      <circle r="97" fill="#FFF6C2" />
+      <circle r="97" fill="#fff" />
       <circle r="86" fill="#0B0A12" />
       <path d="M-196 0A196 50 0 0 0 196 0" stroke="#0B0A12" strokeWidth="38" />
-      <path d="M-196 0A196 50 0 0 0 196 0" stroke="#FFE600" strokeWidth="26" />
+      <path d="M-196 0A196 50 0 0 0 196 0" stroke="var(--pop)" strokeWidth="26" />
       <path d="M-164 4A164 38 0 0 0 164 4" stroke="#FF2D6F" strokeWidth="13" />
       <path d="M-150 38A196 50 0 0 0 60 50" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
     </g>

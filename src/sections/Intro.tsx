@@ -76,7 +76,7 @@ export function Intro({ onLeave }: { onLeave: () => void }) {
         </mask>
         <g mask="url(#mw)">
           <g className="zz">
-            <rect width="1200" height="340" fill="#FFE600" />
+            <rect width="1200" height="340" fill="var(--lead)" />
             {WIDE.map(([a, b], i) => (
               <g key={i} className="f">
                 <use href={`#${a[0]}`} x="-20" y={a[1]} width="620" height="620" />
@@ -101,7 +101,7 @@ export function Intro({ onLeave }: { onLeave: () => void }) {
         </mask>
         <g mask="url(#mm)">
           <g className="zz">
-            <rect width="666" height="810" fill="#FFE600" />
+            <rect width="666" height="810" fill="var(--lead)" />
             {PHONE.map((id) => (
               <g key={id} className="f">
                 <use href={`#${id}`} x="-70" y="-30" width="860" height="860" />

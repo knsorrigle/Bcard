@@ -110,7 +110,7 @@ export function Footer() {
       </div>
       <div className="end">
         <svg id="wave" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 121V70C200 10 360 10 600 60S1020 120 1200 40V121Z" fill="#FFE600" />
+          <path d="M0 121V70C200 10 360 10 600 60S1020 120 1200 40V121Z" fill="var(--lead)" />
         </svg>
         <p>Bring me a business. I'll make it hard to ignore.</p>
         <div className="bs">
