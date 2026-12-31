@@ -46,7 +46,7 @@ export const PROJECTS: Project[] = [
     end: 'Online right now. Mind the edge.',
     nog: "that's my cousin.",
     need: '3D and motion',
-    links: [['Fall in ↗', SITE]],
+    links: [['Fall in', SITE]],
   },
   {
     art: 'juke',
@@ -60,7 +60,7 @@ export const PROJECTS: Project[] = [
     end: 'Won our local NASA Space Apps 2026 event.',
     nog: 'the planet is off-key.',
     need: 'a web or mobile app',
-    links: [['The long version ↗', `${SITE}/work/earth-jukebox`]],
+    links: [['The long version', `${SITE}/work/earth-jukebox`]],
   },
   {
     art: 'mandi',
@@ -75,7 +75,7 @@ export const PROJECTS: Project[] = [
     end: 'Took 1st at Krishimanthan, a 36-hour hackathon.',
     nog: '₹40 went for a walk.',
     need: 'a web or mobile app',
-    links: [['The long version ↗', `${SITE}/work/moulya`]],
+    links: [['The long version', `${SITE}/work/moulya`]],
   },
   {
     art: 'date',
@@ -89,7 +89,7 @@ export const PROJECTS: Project[] = [
     end: 'In closed testing in Bangalore.',
     nog: "I'm not on it. don't look.",
     need: 'a web or mobile app',
-    links: [['The long version ↗', `${SITE}/work/align`]],
+    links: [['The long version', `${SITE}/work/align`]],
   },
   {
     art: 'shade',
@@ -104,8 +104,8 @@ export const PROJECTS: Project[] = [
     nog: 'looks the same to me.',
     need: 'a web or mobile app',
     links: [
-      ['Get the code ↗', 'https://github.com/knsorrigle/shade-'],
-      ['The long version ↗', `${SITE}/work/metalshade`],
+      ['Get the code', 'https://github.com/knsorrigle/shade-'],
+      ['The long version', `${SITE}/work/metalshade`],
     ],
   },
 ]

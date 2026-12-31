@@ -1401,13 +1401,26 @@ html:not(.mo) #bg2 {
   max-width: 24em;
 }
 .cz .b {
+  border-color: var(--w);
+  box-shadow: 5px 5px 0 var(--w);
+}
+.cz .b:hover {
+  box-shadow: 8px 8px 0 var(--w);
+}
+.cz .b:active {
   box-shadow: none;
+}
+.cz .b svg {
+  width: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
 }
 .cz .b:not(.pk) {
   background: var(--cta);
 }
 .cz .b:hover {
-  background: var(--w);
+  background: var(--lead);
 }
 .cz .nn {
   grid-area: 1/2/3;

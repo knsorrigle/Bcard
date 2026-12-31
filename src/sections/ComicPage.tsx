@@ -1,6 +1,6 @@
-import { useImperativeHandle, useRef, useState, type Ref, type SyntheticEvent } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref, type SyntheticEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { NogFace } from '../art/icons'
+import { ArrowIcon, CrossIcon, NogFace } from '../art/icons'
 import { canMove } from '../lib/env'
 import { Flip, gsap, useGSAP } from '../lib/gsap'
 import { lockScroll, scrollToTarget, unlockScroll } from '../lib/scroll'
@@ -27,6 +27,18 @@ export function ComicPage({ ref }: { ref: Ref<ComicHandle> }) {
   const [project, setProject] = useState(PROJECTS[0])
   const { setNeed } = useSite()
   const { contextSafe } = useGSAP({ scope: dialog })
+
+  // METALSHADE is one word and will not wrap, so a long name shrinks until it fits its panel.
+  useEffect(() => {
+    const title = dialog.current!.querySelector('h2')!
+    const fit = new ResizeObserver(() => {
+      title.style.fontSize = ''
+      const spare = title.clientWidth / title.scrollWidth
+      if (spare < 1) title.style.fontSize = parseFloat(getComputedStyle(title).fontSize) * spare * 0.99 + 'px'
+    })
+    fit.observe(title.parentElement!)
+    return () => fit.disconnect()
+  }, [project])
 
   const open = contextSafe((next: Project, from: HTMLElement) => {
     const page = dialog.current!
@@ -115,7 +127,7 @@ export function ComicPage({ ref }: { ref: Ref<ComicHandle> }) {
       style={{ '--h': project.colour }}
     >
       <button className="b" id="cx" aria-label="Close and go back to the projects" onClick={close}>
-        ✕
+        <CrossIcon />
       </button>
       <div className="pg">
         <div ref={art} className="cp ca" aria-hidden="true" data-flip-id={project.art}>
@@ -141,6 +153,7 @@ export function ComicPage({ ref }: { ref: Ref<ComicHandle> }) {
             {project.links.map(([label, href]) => (
               <a key={href} className="b" href={href} target="_blank" rel="noopener">
                 {label}
+                <ArrowIcon />
               </a>
             ))}
             <button className="b pk" onClick={wantOne}>

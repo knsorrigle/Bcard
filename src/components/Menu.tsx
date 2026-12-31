@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { NogFace } from '../art/icons'
+import { CrossIcon, NogFace } from '../art/icons'
 import { canMove } from '../lib/env'
 import { gsap, useGSAP } from '../lib/gsap'
 import { lockScroll, unlockScroll } from '../lib/scroll'
@@ -54,7 +54,7 @@ export function Menu() {
           </svg>
           <NogFace className="hd" />
           <button className="b" id="mx" aria-label="Close menu" onClick={close}>
-            ✕
+            <CrossIcon />
           </button>
         </div>
         <nav>
