@@ -643,7 +643,7 @@ svg {
 }
 .mo #night {
   /* as much as the tunnel is long */
-  margin-top: -260svh;
+  margin-top: -235svh;
   z-index: 1;
   pointer-events: none;
 }

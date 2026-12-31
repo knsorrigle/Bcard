@@ -46,7 +46,7 @@ export function Night() {
           scrollTrigger: {
             trigger: root.current,
             // The first part of the pin belongs to the tunnel that ends on this rooftop.
-            start: () => `top+=${innerHeight * 1.6} top`,
+            start: () => `top+=${innerHeight * 1.35} top`,
             end: 'bottom bottom',
             scrub: 0.5,
             onUpdate: ({ progress: p }) => speak(p < 0.14 ? 0 : p < 0.28 ? 1 : 2),
@@ -107,7 +107,7 @@ export function Night() {
       ref={root}
       id="night"
       className="scene"
-      style={{ '--len': 440 }}
+      style={{ '--len': 400 }}
       aria-label="Nog working late on a Bangalore rooftop"
     >
       <div className="stage">

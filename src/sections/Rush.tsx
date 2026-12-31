@@ -141,7 +141,7 @@ export function Rush() {
   )
 
   return (
-    <section ref={root} id="tapes" className="scene" style={{ '--len': 260 }} aria-label="Open for work">
+    <section ref={root} id="tapes" className="scene" style={{ '--len': 235 }} aria-label="Open for work">
       <div className="stage">
         <Tunnel />
       </div>
