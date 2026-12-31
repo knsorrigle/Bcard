@@ -1,5 +1,5 @@
-/** Nog off duty: hands in the hoodie, silver medal, no comment. */
-const Slouch = () => (
+/** Nog off duty: hands in the hoodie, no comment. The silver medal is optional. He insists it is. */
+export const Slouch = ({ medal }: { medal?: boolean }) => (
   <>
     <path d="M112 300L106 402H152L160 330L170 402H216L208 300Z" fill="#2B2940" className="o" />
     <path d="M150 426H70Q66 398 92 394Q104 380 150 386Z" fill="#35D6FF" className="o" />
@@ -16,12 +16,18 @@ const Slouch = () => (
     <path d="M206 204Q230 256 222 326Q200 334 178 336Q212 280 206 204Z" fill="#C4144D" />
     <path d="M112 264H208L222 320Q160 332 98 320Z" fill="#FF5C8F" className="o4" />
     <path d="M96 210Q160 250 224 210Q216 178 160 178Q104 178 96 210Z" fill="#C4144D" className="o" />
-    <path d="M126 226L160 274L194 226" className="n" stroke="#0B0A12" strokeWidth="20" strokeLinejoin="round" />
-    <path d="M126 226L160 274L194 226" className="n" stroke="#35D6FF" strokeWidth="9" strokeLinejoin="round" />
-    <circle cx="160" cy="290" r="25" fill="#D9DCEC" className="o" />
-    <text x="160" y="300" textAnchor="middle" fontFamily="Dela Gothic One,sans-serif" fontSize="27" fill="#0B0A12">
-      2
-    </text>
+    {medal ? (
+      <>
+        <path d="M126 226L160 274L194 226" className="n" stroke="#0B0A12" strokeWidth="20" strokeLinejoin="round" />
+        <path d="M126 226L160 274L194 226" className="n" stroke="#35D6FF" strokeWidth="9" strokeLinejoin="round" />
+        <circle cx="160" cy="290" r="25" fill="#D9DCEC" className="o" />
+        <text x="160" y="300" textAnchor="middle" fontFamily="Dela Gothic One,sans-serif" fontSize="27" fill="#0B0A12">
+          2
+        </text>
+      </>
+    ) : (
+      <path d="M140 222V252M180 222V248" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+    )}
     <g className="hh">
       <use href="#head" x="160" y="106" />
     </g>
@@ -51,7 +57,7 @@ export const NogClimber = () => (
     </svg>
     <svg className="cb" viewBox="0 0 320 432">
       <g className="cl">
-        <Slouch />
+        <Slouch medal />
       </g>
     </svg>
     <svg className="ch" viewBox="0 0 320 432">
