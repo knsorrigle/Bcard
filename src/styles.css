@@ -633,7 +633,13 @@ svg {
 .mo #top {
   position: sticky;
   top: var(--rest, 0px);
+}
+#top.dives {
   will-change: transform;
+}
+/* These would grow with it, and stay that big. */
+#top.dives .mq > div {
+  will-change: auto;
 }
 .mo #tapes {
   margin-top: var(--over, -100svh);

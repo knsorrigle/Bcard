@@ -76,6 +76,9 @@ export function Rush() {
         const inside = dive >= 1
 
         hero.classList.toggle('past', inside)
+        // Only while it moves. A layer that keeps this hint also keeps its biggest size, and 13 times the hero is more
+        // than a graphics card can hold: the browser drops the background and leaves holes.
+        hero.classList.toggle('dives', dive > 0 && !inside)
         hero.style.transform = dive ? `translate(${x - at.x}px,${y - at.y}px) scale(${zoom})` : ''
         // He stands closer to the camera than the letters, so he leaves first.
         nog.style.scale = String(zoom ** 0.4)
@@ -132,7 +135,7 @@ export function Rush() {
       return () => {
         stop()
         hero.removeEventListener('focusin', onFocus)
-        hero.classList.remove('past')
+        hero.classList.remove('past', 'dives')
         ScrollTrigger.removeEventListener('refreshInit', measure)
         for (const el of [hero, nog, stage, night, sky, tunnel]) el.removeAttribute('style')
       }
