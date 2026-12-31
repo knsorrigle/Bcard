@@ -189,8 +189,7 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
         <div className="say">
           <div>
             <p>
-              Boring
-              <br />
+              Boring <br />
               websites
             </p>
             <small>
@@ -200,7 +199,7 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
           </div>
           <div>
             <p>
-              Had a<br />
+              Had a <br />
               good run
             </p>
             <div className="ic">
