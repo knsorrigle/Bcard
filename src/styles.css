@@ -240,10 +240,28 @@ svg {
 .st:active {
   cursor: grabbing;
 }
+.st > div {
+  position: relative;
+}
 .st svg {
+  display: block;
   width: 100%;
   height: auto;
   pointer-events: none;
+}
+/* the back of the lifted corner: its ink line, its shaded side, the paper */
+.st .fold {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  filter: brightness(0);
+}
+.st .sh {
+  filter: brightness(0) invert(0.72);
+}
+.st .pa {
+  filter: brightness(0) invert(1) drop-shadow(2px 0 0 #0b0a12) drop-shadow(-2px 0 0 #0b0a12)
+    drop-shadow(0 2px 0 #0b0a12) drop-shadow(0 -2px 0 #0b0a12);
 }
 .st svg * {
   pointer-events: visiblePainted;

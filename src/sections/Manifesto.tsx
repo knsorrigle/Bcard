@@ -25,7 +25,7 @@ function stretchLetters(heading: HTMLElement, chars: Element[]) {
     (e) =>
       centres.forEach(([x, y], i) => {
         const d = Math.hypot(e.clientX - x, (e.clientY + scrollY - y) * 1.4)
-        stretch[i](1 + Math.max(0, 1 - d / 230) * 0.55)
+        stretch[i](1 + 0.55 * Math.exp(-((d / 125) ** 2)))
       }),
     on,
   )

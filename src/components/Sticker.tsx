@@ -1,6 +1,8 @@
 import { useRef, type CSSProperties } from 'react'
 import { canMove } from '../lib/env'
 import { Draggable, gsap, useGSAP } from '../lib/gsap'
+import { peel } from '../lib/peel'
+import { play } from '../lib/sound'
 
 type Props = {
   /** Id of a drawing in art/stickers. */
@@ -14,13 +16,14 @@ type Props = {
   enters?: boolean
 }
 
-/** A sticker you can grab and throw. */
+/** A sticker you can peel, grab and throw. */
 export function Sticker({ art, tilt, size, phoneSize, place, enters = true }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   useGSAP((_, contextSafe) => {
     if (!canMove()) return
     const sticker = ref.current!
     const inner = sticker.firstElementChild
+    const corner = peel(sticker)
     if (enters)
       gsap.from(sticker, {
         scale: 0,
@@ -28,19 +31,33 @@ export function Sticker({ art, tilt, size, phoneSize, place, enters = true }: Pr
         duration: 0.8,
         ease: 'back.out(2)',
         scrollTrigger: { trigger: sticker, start: 'top 92%' },
+        onComplete: corner.stick,
       })
+    else corner.stick()
+    // It stays peeled until it lands, wherever that is.
+    const land = contextSafe!(() => {
+      corner.stick()
+      play('pop')
+    })
     const [drag] = Draggable.create(sticker, {
       type: 'x,y',
       inertia: true,
       zIndexBoost: false,
-      onPress: contextSafe!(() => {
+      onPress: contextSafe!((e: PointerEvent) => {
+        corner.grab(e)
+        play('tape')
         gsap.to(inner, { scale: 1.16, rotation: gsap.utils.random(-9, 9), duration: 0.2, ease: 'back.out(3)' })
       }),
-      onRelease: contextSafe!(() => {
+      onRelease: contextSafe!(function (this: Draggable) {
         gsap.to(inner, { scale: 1, rotation: 0, duration: 0.8, ease: 'elastic.out(1.2,.35)' })
+        if (!this.isThrowing) land()
       }),
+      onThrowComplete: land,
     })
-    return () => drag.kill()
+    return () => {
+      drag.kill()
+      corner.kill()
+    }
   })
   return (
     <div
@@ -49,9 +66,13 @@ export function Sticker({ art, tilt, size, phoneSize, place, enters = true }: Pr
       style={{ '--r': `${tilt}deg`, '--sz': size, '--szm': phoneSize, ...place }}
       aria-hidden="true"
     >
-      <svg viewBox="-110 -110 220 220">
-        <use href={`#s-${art}`} />
-      </svg>
+      <div>
+        {['', 'fold', 'fold sh', 'fold pa'].map((c) => (
+          <svg key={c} className={c || undefined} viewBox="-110 -110 220 220">
+            <use href={`#s-${art}`} />
+          </svg>
+        ))}
+      </div>
     </div>
   )
 }
