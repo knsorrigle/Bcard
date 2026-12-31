@@ -880,6 +880,48 @@ html:not(.mo) #bg2 {
   margin: 26px 0;
   background: var(--card);
 }
+/* the card on a strap: same place and size as the CSS card, which steps aside once this one is ready */
+.hang {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+}
+.hang canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.hang .nail {
+  position: absolute;
+  top: 54px;
+  right: calc(var(--g) + (100% - 2 * var(--g) - clamp(30px, 5vw, 80px)) * 0.26744);
+  translate: 50%;
+  width: 62px;
+  pointer-events: none;
+}
+.hung .hang {
+  visibility: visible;
+}
+.hung #flip {
+  visibility: hidden;
+}
+#card.hung > .c {
+  pointer-events: none;
+}
+#card.hung .t p {
+  background: none;
+}
+/* room for the strap */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .mo #card {
+    padding-bottom: clamp(90px, 9vw, 150px);
+  }
+  .mo #card > .c {
+    padding-top: clamp(110px, 22svh, 210px);
+  }
+}
 #flip {
   all: unset;
   box-sizing: border-box;
@@ -1514,6 +1556,7 @@ html:not(.mo) #bg2 {
   position: absolute;
   inset: 0;
   z-index: -1;
+  clip-path: inset(-60% -60% 0);
 }
 /* the ledge hides whatever has not been climbed yet */
 .nc .cb {
@@ -1549,7 +1592,7 @@ html:not(.mo) #bg2 {
 }
 /* say hi: grid paper + balloon letters */
 #talk {
-  background: #fffdf2 linear-gradient(#0b0a1214 2px, transparent 2px) 0 0/48px 48px;
+  background: #f4f0ff linear-gradient(#0b0a1214 2px, transparent 2px) 0 0/48px 48px;
   position: relative;
   padding: clamp(60px, 8vw, 120px) var(--g) clamp(80px, 10vw, 160px);
   overflow: clip;

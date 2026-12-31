@@ -6,6 +6,8 @@ import { scrollVelocity } from './scroll'
  * CSS animations (through --run), the tapes, and any GSAP loop passed to addLoop.
  */
 let running = true
+/** For loops that draw their own frames. */
+export const isRunning = () => running
 /** Each loop, and whether the thing it moves is on screen. */
 const loops = new Map<gsap.core.Animation, boolean>()
 const apply = (onScreen: boolean, loop: gsap.core.Animation) => void loop.paused(!(running && onScreen))

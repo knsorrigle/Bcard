@@ -23,6 +23,10 @@ export function Podium() {
         )
 
       // Second place is still a climb. The body starts behind the ledge, the hands get there first.
+      // Origins first: gsap keeps an offset if one changes halfway through a transform.
+      gsap.set('.cl', { y: 440, transformOrigin: '50% 100%' })
+      gsap.set('.cs path', { svgOrigin: '160 226', scale: 0 })
+      gsap.set('.hh', { transformOrigin: '50% 80%' })
       const climb = gsap.timeline({ paused: true, delay: 0.7 })
       climb
         .set('.ch', { visibility: 'visible' })
@@ -75,9 +79,6 @@ export function Podium() {
           // From here his eyes follow the pointer, like everywhere else.
           root.current!.querySelector<HTMLElement>('.nc')!.removeAttribute('style')
         }, '+=1.4')
-      gsap.set('.cl', { y: 440, transformOrigin: '50% 100%' })
-      gsap.set('.cs path', { svgOrigin: '160 226', scale: 0 })
-      gsap.set('.hh', { transformOrigin: '50% 80%' })
       gsap.set('.nc', { '--px': '0px', '--py': '-3px' })
       ScrollTrigger.create({ trigger: '.wn>div:last-child', start: 'top 72%', once: true, onEnter: () => climb.play() })
     },

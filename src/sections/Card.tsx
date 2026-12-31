@@ -6,7 +6,9 @@ import { Sticker } from '../components/Sticker'
 import { canMove, EMAIL, finePointer } from '../lib/env'
 import { gsap, useGSAP } from '../lib/gsap'
 import { useSite } from '../lib/site'
+import { play } from '../lib/sound'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
+import { useLanyard } from '../lib/useLanyard'
 
 export function Card() {
   const root = useRef<HTMLElement>(null)
@@ -16,6 +18,7 @@ export function Card() {
   const [turns, setTurns] = useState(0)
   const { copy } = useSite()
   const qrUp = turns % 2 === 1
+  const { Lanyard, hung, onReady, onFail } = useLanyard(root)
 
   useHeadingReveal(heading)
   useGSAP(
@@ -55,6 +58,7 @@ export function Card() {
   const flip = () => {
     button.current!.classList.remove('mv')
     setTurns(turns + 1)
+    play('flip')
   }
   // The card leans towards the mouse. Straight to the DOM, because this fires on every move.
   const lean = (e: PointerEvent) => {
@@ -72,13 +76,15 @@ export function Card() {
   }
 
   return (
-    <section ref={root} id="card">
+    <section ref={root} id="card" className={hung ? 'hung' : undefined}>
       <Blobs />
+      {Lanyard && <Lanyard slot={button} qrUp={qrUp} onFlip={flip} onReady={onReady} onFail={onFail} />}
       <div className="t">
         <h2 ref={heading} className="stk">
           Take my card
         </h2>
         <p>
+          {hung ? 'Swing it around, get it out of your system. ' : ''}
           Flip it, then point your phone camera at the code. It saves my name, email and portfolio straight to your
           contacts.
         </p>
