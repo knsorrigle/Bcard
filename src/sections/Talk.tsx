@@ -67,6 +67,8 @@ export function Talk() {
   const [picked, setWho] = useState('')
   const [when, setWhen] = useState(WHEN[0])
   const [wrong, setWrong] = useState<Partial<Record<Field, string>>>({})
+  // Read out when a complaint shows up as they leave a field. On submit the focus moves there instead.
+  const [spoken, setSpoken] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | keyof typeof TROUBLE>('idle')
   const [sent, setSent] = useState<Message | null>(null)
 
@@ -94,7 +96,12 @@ export function Talk() {
       setText(next)
       if (wrong[name]) setWrong({ ...wrong, [name]: check({ ...message, ...next })[name] })
     },
-    onBlur: () => text[name] && setWrong({ ...wrong, [name]: check(message)[name] }),
+    onBlur: () => {
+      if (!text[name]) return
+      const problem = check(message)[name]
+      setWrong({ ...wrong, [name]: problem })
+      setSpoken(problem ?? '')
+    },
   })
 
   const complain = (problems: Partial<Record<Field, string>>) => {
@@ -202,6 +209,9 @@ export function Talk() {
             <label htmlFor="b-more">P.S.</label>
             <textarea {...blank('more')} rows={2} placeholder="Anything else. Or nothing. Both are fine." />
           </div>
+          <p className="sr" aria-live="polite">
+            {spoken}
+          </p>
           {/* A trap for bots. People and screen readers never meet it. */}
           <div className="trap" aria-hidden="true">
             <label htmlFor="b-trap">Leave this empty</label>
