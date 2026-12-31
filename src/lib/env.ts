@@ -8,3 +8,5 @@ export const finePointer = () => matchMedia('(hover:hover) and (pointer:fine)').
 export const isTall = () => innerWidth / innerHeight < 0.85
 
 export const EMAIL = 'alph4nog@gmail.com'
+/** My details as a contact file. Phones offer to save it, with Nog as the photo. Must match the QR code. */
+export const CONTACT = '/rohith-a.vcf'

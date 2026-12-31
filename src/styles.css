@@ -105,11 +105,6 @@ svg {
     box-shadow 0.12s,
     background-color 0.2s;
 }
-.b:hover {
-  background: var(--w);
-  translate: -2px -2px;
-  box-shadow: 8px 8px 0 #0b0a12;
-}
 .b:active {
   translate: 5px 5px;
   box-shadow: 0 0 0 #0b0a12;
@@ -120,9 +115,13 @@ svg {
 .b.yl {
   background: var(--lead);
 }
-.b.pk:hover,
-.b.yl:hover {
-  background: var(--w);
+/* Only for a real mouse. On a phone the hover look would stick after a tap. */
+@media (hover: hover) {
+  .b:is(:hover, .pk:hover, .yl:hover):not(:active) {
+    background: var(--w);
+    translate: -2px -2px;
+    box-shadow: 8px 8px 0 #0b0a12;
+  }
 }
 .bs {
   display: flex;
@@ -937,6 +936,18 @@ html:not(.mo) #bg2 {
   max-width: 34ch;
   margin: 26px 0;
   background: var(--card);
+}
+/* You can't point a phone at its own screen, so phones get told about the button instead. */
+#card .hand {
+  display: none;
+}
+@media (hover: none) {
+  #card .desk {
+    display: none;
+  }
+  #card .hand {
+    display: block;
+  }
 }
 /* the card on a strap: same place and size as the CSS card, which steps aside once this one is ready */
 .hang {
@@ -1761,17 +1772,215 @@ html:not(.mo) #bg2 {
     no-repeat right 0.35em center/.55em;
   text-overflow: ellipsis;
 }
-#talk .bs {
-  margin-top: 34px;
+.fd {
+  display: inline-grid;
+  max-width: 100%;
 }
-#talk .bs .b {
+.br :is(select, .fd) {
+  margin-right: 5px;
+}
+/* Email addresses are long, so they get smaller letters and a longer line. */
+#b-reach {
+  font-size: 0.8em;
+  width: min(19em, 100vw - 2 * var(--g) - 5px);
+}
+.br :is([aria-invalid='true']) {
+  background: #ffd9e4;
+}
+/* As wide as its field and no wider, or the sentence would jump around. */
+.er {
+  width: 0;
+  min-width: 100%;
+  line-height: 1;
+  margin: 12px 0 6px;
+}
+.er b {
+  display: inline-block;
+  font: 700 16px/1.25 var(--t);
+  color: #fff;
+  background: var(--k);
+  border-radius: 8px;
+  padding: 8px 12px;
+  rotate: -1deg;
+}
+.ps {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 640px);
+  justify-content: start;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 18px;
+}
+.ps label {
+  font: 400 clamp(18px, 2vw, 28px)/1.2 var(--d);
+}
+.ps textarea {
+  font: 500 18px/1.45 var(--t);
+  color: var(--k);
+  background: var(--w);
+  border: 4px solid var(--k);
+  border-radius: 12px;
+  padding: 11px 14px;
+  width: 100%;
   min-height: 60px;
+  max-height: 40svh;
+  resize: vertical;
+  field-sizing: content;
+  box-shadow: 5px 5px 0 var(--k);
+}
+.ps textarea::placeholder {
+  color: #6b6a78;
+}
+.trap {
+  position: absolute !important;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#talk .bs {
+  margin-top: 30px;
+}
+#bf .bs .b {
+  min-height: 68px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  padding-inline: 34px;
+}
+#bf .b[aria-disabled='true'] {
+  translate: 5px 5px;
+  box-shadow: 0 0 0 var(--k);
+  cursor: progress;
+}
+.oops {
+  max-width: 620px;
+  margin-top: 26px !important;
+  padding: 16px 20px;
+  font-weight: 700;
   font-size: 18px;
+  color: #fff;
+  background: var(--k);
+  border-radius: 12px;
+}
+.alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin-top: 30px;
+  font-weight: 700;
+  font-size: 18px;
+}
+@media (max-width: 640px) {
+  .br input {
+    width: 7.6em;
+  }
+  .alt span {
+    width: 100%;
+  }
+  .alt .b {
+    font-size: clamp(11.5px, 3.4vw, 14px);
+    padding-inline: 11px;
+  }
 }
 .or {
   font-weight: 700;
-  margin-top: 24px !important;
+  margin-top: 18px !important;
   font-size: 18px;
+}
+/* Tablets: the sticker stays below the buttons. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  #talk .st {
+    right: 4% !important;
+    bottom: 14px !important;
+  }
+}
+/* sent: their letter, stamped, with Nog on the stamp */
+#sent {
+  max-width: 1180px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 17vw, 210px);
+  gap: clamp(24px, 3vw, 44px) 24px;
+  align-items: end;
+}
+.note {
+  grid-column: 1 / -1;
+  position: relative;
+  background: var(--w);
+  border: 4px solid var(--k);
+  border-radius: 16px;
+  box-shadow: 9px 9px 0 var(--k);
+  padding: clamp(22px, 4vw, 56px);
+  padding-bottom: clamp(140px, 17vw, 225px);
+  font: 400 clamp(19px, 2.3vw, 34px)/1.35 var(--d);
+  overflow-wrap: anywhere;
+}
+.note p + p {
+  margin-top: 0.7em;
+}
+.mk {
+  position: absolute;
+  right: clamp(8px, 4vw, 60px);
+  bottom: clamp(10px, 1.6vw, 24px);
+  width: clamp(220px, 28vw, 390px);
+  rotate: -8deg;
+  overflow: visible;
+}
+.af p {
+  font-weight: 700;
+  font-size: clamp(17px, 1.6vw, 21px);
+  max-width: 40ch;
+}
+.af p + p {
+  margin-top: 0.6em;
+}
+.ng {
+  position: relative;
+  margin-top: 34px;
+}
+.rd {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.nx {
+  position: absolute;
+  right: 0;
+  top: -52px;
+  font: 400 clamp(14px, 1.5vw, 20px)/1 var(--d);
+  background: var(--w);
+  border: 4px solid var(--k);
+  border-radius: 14px 14px 4px 14px;
+  padding: 10px 14px;
+  transform-origin: 100% 100%;
+}
+/* Enough room for everything on one screen: the letter on the left, Nog and the rest on the right. */
+@media (min-width: 900px) {
+  #sent {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    grid-template-rows: 1fr auto;
+    column-gap: 56px;
+  }
+  .note {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: stretch;
+  }
+  .ng {
+    grid-area: 1 / 2;
+    width: 150px;
+    margin: 0;
+  }
+  .nx {
+    right: auto;
+    left: 88%;
+    top: 2%;
+    border-radius: 14px 14px 14px 4px;
+    transform-origin: 0 100%;
+  }
+  .af {
+    grid-area: 2 / 2;
+  }
 }
 /* footer */
 footer {
