@@ -10,3 +10,6 @@ npm run preview  # look at the build
 ```
 
 `PROMPT.md` is the brief for the next version. `CLAUDE.md` holds the design and git rules.
+
+The hanging card uses the physics of the [React Bits](https://reactbits.dev) Lanyard, see `src/components/lanyard/LICENSE.md`.
+Fonts: Dela Gothic One, Onest and Sedgwick Ave Display, all under the SIL Open Font License.

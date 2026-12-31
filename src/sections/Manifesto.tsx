@@ -70,12 +70,16 @@ export function Manifesto() {
       const words = new SplitText(body, { type: 'words', aria: 'none' }).words
       const reading = { trigger: body, start: 'top 85%', end: 'bottom 55%', scrub: true }
       gsap.fromTo(words, { opacity: 0.7 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: reading })
-      gsap.from('mark', {
-        '--ink': 0,
-        duration: 0.5,
-        ease: 'power2.inOut',
-        scrollTrigger: { trigger: 'mark', start: 'top 62%' },
-      })
+      gsap.fromTo(
+        'mark',
+        { '--ink': 0 },
+        {
+          '--ink': 1,
+          duration: 0.5,
+          ease: 'power2.inOut',
+          scrollTrigger: { trigger: 'mark', start: 'top 62%' },
+        },
+      )
 
       if (finePointer()) return stretchLetters(heading, chars)
     },

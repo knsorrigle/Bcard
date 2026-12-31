@@ -8,6 +8,12 @@ import { useScene } from '../lib/useScene'
 import { ComicPage, type ComicHandle } from './ComicPage'
 import { PROJECTS, type Project } from './projects'
 
+const Arrow = ({ back }: { back?: boolean }) => (
+  <svg viewBox="0 0 40 40" aria-hidden="true" transform={back ? 'scale(-1 1)' : undefined}>
+    <path d="M5 20H33M21 8L33 20L21 32" fill="none" stroke="currentColor" strokeWidth="7" />
+  </svg>
+)
+
 /** One project. On hover the scene splits into a four-colour print, on click it opens as a comic page. */
 function Panel({ project, onOpen }: { project: Project; onOpen: (project: Project, from: HTMLElement) => void }) {
   const ref = useRef<HTMLElement>(null)
@@ -138,10 +144,10 @@ export function Work() {
           </h2>
           <div className="bs">
             <button className="b ar" aria-label="Previous project" onClick={() => step(-1)}>
-              ←
+              <Arrow back />
             </button>
             <button className="b ar" aria-label="Next project" onClick={() => step(1)}>
-              →
+              <Arrow />
             </button>
           </div>
         </div>

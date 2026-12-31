@@ -83,7 +83,7 @@ export function Talk() {
     <section ref={root} id="talk">
       <svg id="wig" viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true">
         <path
-          d="M-20 120C120 60 170 200 90 300S-60 420 60 520 130 720-20 800M1220 60C1040 90 1160 230 1090 330S1010 500 1130 560 1180 760 1060 820 1100 900 1220 890"
+          d="M-20 120C70 60 110 190 50 300S-60 420 15 520 80 720-20 800M1220 60C1040 90 1160 230 1090 330S1010 500 1130 560 1180 760 1060 820 1100 900 1220 890"
           fill="none"
           stroke="#0B0A12"
           strokeWidth="4"

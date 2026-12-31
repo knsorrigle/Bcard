@@ -543,6 +543,10 @@ svg {
   .bar .b {
     display: none;
   }
+  /* clear of the menu button */
+  .me {
+    margin-right: 66px;
+  }
   .hs > .w {
     display: none;
   }
@@ -560,7 +564,7 @@ svg {
     justify-items: start;
     gap: 16px;
     padding: 47cqw 0 30px;
-    font-size: clamp(17px, 5.2vw, 25px);
+    font-size: clamp(15px, 4.5vw, 25px);
     position: relative;
   }
   .say > div:last-child {
@@ -1075,6 +1079,11 @@ html:not(.mo) #bg2 {
   #card {
     grid-template-columns: minmax(0, 1fr);
   }
+  #card .st {
+    left: 70% !important;
+    top: auto !important;
+    bottom: 16%;
+  }
   #card .c {
     order: -1;
     padding: 6px 14px 6px 4px;
@@ -1240,7 +1249,9 @@ html:not(.mo) #bg2 {
   width: 54px;
   padding: 0;
   justify-content: center;
-  font-size: 22px;
+}
+.ar svg {
+  width: 24px;
 }
 .hz #work .stage {
   height: var(--vh);
@@ -1671,7 +1682,7 @@ html:not(.mo) #bg2 {
   background: linear-gradient(90deg, #0b0a1214 2px, transparent 2px) 0 0/48px 48px;
   pointer-events: none;
 }
-#talk > * {
+#talk > :not(.st) {
   position: relative;
 }
 #say {
@@ -1872,8 +1883,8 @@ footer .tape {
     max-width: 56%;
   }
   .end .b {
-    font-size: 14px;
-    padding-inline: 14px;
+    font-size: clamp(11.5px, 3.3vw, 14px);
+    padding-inline: 11px;
   }
   .nw {
     width: 42vw;

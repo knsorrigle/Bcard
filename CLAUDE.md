@@ -14,12 +14,15 @@ Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. 
 - `src/sections/` one component per section, each with its own markup and motion
 - `src/components/` shared parts: stickers, tapes, menu, Nog in the corner, click spark, smooth scroll
 - `src/art/` every drawing in its own file. `Sprite.tsx` mounts the shared ones once, and `<use href="#id">` reuses them. `generated.ts` is the art drawn by code: one seed, fixed order.
-- `src/lib/` GSAP setup, the one Lenis instance, looping motion, site state (toast, copy, form choice)
+- `src/lib/` GSAP setup, the one Lenis instance, looping motion, site state (toast, copy, form choice, business name), sound, balloons, sticker peel, panel print-in
+- `src/sections/projects.ts` every project's facts and comic captions. Only facts from his own project pages.
+- `src/components/lanyard/` the 3D card on a strap. Desktop with a mouse only, loaded when the section is near. Physics from React Bits, its licence sits next to it. The CSS card in `Card.tsx` is the phone version and the fallback.
+- `src/fonts/` the three fonts, Latin only, served from here
 - `src/styles.css` all styles, tokens on `:root`
 - `PROMPT.md` the build brief for the next version
 
 ## Design
-- Colours: lilac #B9A0FF (lead floods), lime #B8FF1F (accent on ink, main buttons), ink #0B0A12, pink #FF2D6F, cyan #35D6FF, blue #4F9BFF (small accents), white. Flat lilac only. No yellow, no orange, no purple gradients.
+- Colours: lilac #B9A0FF (lead floods), lime #B8FF1F (accent on ink, main buttons), ink #0B0A12, pink #FF2D6F, cyan #35D6FF, blue #4F9BFF (small accents), white. Flat lilac only. No yellow, no cream, no orange, no purple gradients.
 - Change colours through the role tokens at the top of `src/styles.css` (`--lead`, `--pop`, `--card`, `--spray`, `--cta`, `--balloon`).
 - Type: Dela Gothic One (display), Onest (body), Sedgwick Ave Display (spray tags only).
 - Art is flat SVG with thick ink outlines and one shadow plane. Buttons have a 4px ink border and a hard offset shadow.
@@ -27,12 +30,15 @@ Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. 
 
 ## Motion
 - Pinned scenes are a tall `.scene` with a sticky `.stage` (`--len` = height in svh). Do not use ScrollTrigger `pin`.
-- Motion goes in `useGSAP` with a scope, behind `canMove()`. Return a cleanup for listeners and tickers.
+- Motion goes in `useScene` (below the first screen, set up in turn so phones stay responsive) or `useGSAP` (hero and intro), with a scope, behind `canMove()`. Return a cleanup for listeners and tickers.
 - Inside a scope, string selectors only find children. Use the ref for the section itself.
 - Anything that loops forever goes through `src/lib/loops.ts`, so the pause button can stop it.
 - Ids are shared by the whole page, so a duplicate id breaks things far away.
 - GSAP folds CSS `rotate` / `translate` into its own transform, so set absolute start and end values on elements that have them.
 - Animate transform, opacity and clip-path only.
+- On SVG parts, set `transformOrigin` or `svgOrigin` before the first transform. Changing it later leaves an offset.
+- Sounds go through `play()` in `src/lib/sound.ts`. They are made in the browser, off until the visitor turns them on.
+- React Bits: copy the idea, redraw it flat with ink outlines. Nothing may look like the stock demo.
 - `prefers-reduced-motion` gets a complete static page. Everything must work with `.mo` removed.
 - The pause button in the top tape must stop every looping animation.
 
