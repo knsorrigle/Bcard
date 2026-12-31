@@ -1,10 +1,10 @@
 :root {
-  --lead: #4f9bff; /* the floods: hero, headline, footer */
+  --lead: #b9a0ff; /* the floods: hero, headline, footer */
   --pop: #b8ff1f; /* the accent on ink */
   --card: #b8ff1f; /* the card section, and the flood that leads into it */
-  --spray: var(--pop); /* spray tags and the lasso, on the lead colour */
+  --spray: var(--p); /* spray tags and the lasso, on the lead colour */
   --cta: var(--pop); /* main buttons on the lead colour */
-  --balloon: #ff2d6f; /* SAY HI */
+  --balloon: var(--lead); /* SAY HI */
   --lead-tint: color-mix(in srgb, var(--lead) 48%, #fff);
   --k: #0b0a12;
   --w: #fff;
