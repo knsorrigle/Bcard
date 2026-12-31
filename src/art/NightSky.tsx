@@ -2,19 +2,25 @@ import { farRow, nearRow, stars, type Block } from './generated'
 
 const Skyline = ({ blocks }: { blocks: Block[] }) => blocks.map((b, i) => <rect key={i} {...b} />)
 
+/** The sky is flat bands, poster style. The night ones sit low, the morning ones grow over them on scroll. */
+const NIGHT = ['#17113F', '#241A5C', '#3A2A7D']
+const MORNING = ['#4F9BFF', '#35D6FF', '#A9E9FA', '#FFB3CB', '#FF5C8F', '#FF2D6F']
+
 /** Nog working late on a Bangalore rooftop. The bubble text is passed in. */
 export const NightSky = ({ line, time }: { line: string; time: string }) => (
   <svg viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <linearGradient id="nk" x2="0" y2="1">
-      <stop stopColor="#0B0A12" />
-      <stop offset=".45" stopColor="#20165C" />
-      <stop offset=".8" stopColor="#7A2C9E" />
-      <stop offset="1" stopColor="#FF5C8F" />
-    </linearGradient>
-    <rect y="-20" width="1440" height="900" fill="url(#nk)" />
+    <rect y="-20" width="1440" height="900" fill="#0B0A12" />
+    {NIGHT.map((fill, i) => (
+      <circle key={fill} cx="720" cy="700" r={760 - i * 190} fill={fill} />
+    ))}
     <g id="stars" fill="#fff">
       {stars.map((s, i) => (
         <circle key={i} {...s} />
+      ))}
+    </g>
+    <g id="dawn">
+      {MORNING.map((fill, i) => (
+        <circle key={fill} cx="720" cy="700" r={1000 - i * 140} fill={fill} />
       ))}
     </g>
     <g id="nh">
@@ -23,7 +29,7 @@ export const NightSky = ({ line, time }: { line: string; time: string }) => (
         <circle r="112" fill="#fff" />
         <circle r="100" fill="#0B0A12" />
         <path d="M-230 0A230 50 0 0 0 230 0" stroke="var(--pop)" strokeWidth="20" />
-        <path d="M-196 4A196 38 0 0 0 196 4" stroke="#FF8A3C" strokeWidth="8" />
+        <path d="M-196 4A196 38 0 0 0 196 4" stroke="#0B0A12" strokeWidth="6" />
       </g>
     </g>
     <g id="far" fill="#2A1B6B">
@@ -50,8 +56,11 @@ export const NightSky = ({ line, time }: { line: string; time: string }) => (
       stroke="#1A1240"
       strokeWidth="6"
     />
-    <path d="M560 600Q640 470 900 470L960 620H540Z" fill="#35D6FF" opacity=".16" />
-    <g id="nn">
+    <g id="beam">
+      <path d="M560 600Q640 470 900 470L960 620H540Z" fill="#35D6FF" opacity=".2" />
+    </g>
+    {/* --on fades out as the sun comes up, --fl is the flicker */}
+    <g id="nn" style={{ '--glow': 'calc(var(--on, 1) * var(--fl, .6))' }}>
       <g transform="translate(560 250) scale(1.05)">
         <path d="M76 354Q70 196 160 196T246 354Z" fill="#FF2D6F" className="o" />
         <path d="M200 210Q240 250 240 350H196Q216 280 200 210Z" fill="#C4144D" />

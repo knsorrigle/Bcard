@@ -1,7 +1,17 @@
+import { FitText } from './FitText'
 import { keys } from './generated'
 
-/** The NOGTRON 3000: #before is the boring site, #after is the loud one. */
-export const OldComputer = () => (
+/** Long names break at the space nearest the middle, so they can stay big. */
+const twoLines = (name: string) => {
+  if (name.length < 11) return [name]
+  const cuts = [...name.matchAll(/\s+/g)].map((m) => m.index)
+  if (!cuts.length) return [name]
+  const cut = cuts.reduce((a, b) => (Math.abs(b - name.length / 2) < Math.abs(a - name.length / 2) ? b : a))
+  return [name.slice(0, cut), name.slice(cut).trim()]
+}
+
+/** The NOGTRON 3000: #before is the boring site, #after is the loud one. Both carry the visitor's business name. */
+export const OldComputer = ({ name }: { name: string }) => (
   <svg
     viewBox="0 0 900 700"
     role="img"
@@ -27,12 +37,16 @@ export const OldComputer = () => (
         <rect x="222" y="82" width="392" height="306" fill="#F4F4F0" />
         <g id="dull" fontFamily="Times New Roman,Times,serif">
           <rect x="222" y="82" width="392" height="44" fill="#7C8CA8" />
-          <text x="240" y="111" fontSize="21" fill="#fff">
-            Company Name Pvt Ltd
-          </text>
-          <text x="418" y="162" fontSize="25" textAnchor="middle" fill="#222">
-            Welcome to our website
-          </text>
+          <FitText lines={[name || 'Company Name Pvt Ltd']} x={240} y={111} size={21} width={356} fill="#fff" />
+          <FitText
+            lines={[name ? `Welcome to ${name}` : 'Welcome to our website']}
+            x={418}
+            y={162}
+            size={25}
+            width={364}
+            textAnchor="middle"
+            fill="#222"
+          />
           <g fill="#B9BBC2">
             <rect x="244" y="182" width="164" height="9" />
             <rect x="244" y="199" width="150" height="9" />
@@ -62,21 +76,21 @@ export const OldComputer = () => (
           d="M418 240L200 60H290ZM418 240L360 60H460ZM418 240L560 60H660ZM418 240L660 190V290ZM418 240L640 420H540ZM418 240L460 420H360ZM418 240L270 420H190ZM418 240L190 280V180Z"
           fill="#35D6FF"
         />
-        <use href="#head" transform="translate(418 214) scale(1.06)" />
-        <text
-          x="418"
-          y="364"
+        <use href="#head" transform={name ? 'translate(418 192) scale(.94)' : 'translate(418 214) scale(1.06)'} />
+        <FitText
+          lines={name ? twoLines(name.toUpperCase()) : ['OH HELLO']}
+          x={418}
+          y={364}
+          size={45}
+          width={352}
           textAnchor="middle"
           fontFamily="Dela Gothic One,sans-serif"
-          fontSize="45"
           fill="#FF2D6F"
           stroke="#0B0A12"
           strokeWidth="13"
           paintOrder="stroke"
           strokeLinejoin="round"
-        >
-          OH HELLO
-        </text>
+        />
       </g>
     </g>
     <path d="M240 104Q300 92 380 92" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".7" />

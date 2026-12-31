@@ -3,10 +3,13 @@ import { HeroNog } from '../art/HeroNog'
 import { GitHubIcon, LinkedInIcon, MailIcon, NogFace } from '../art/icons'
 import { Marquee } from '../components/Marquee'
 import { PauseButton } from '../components/PauseButton'
+import { SoundButton } from '../components/SoundButton'
 import { Sticker } from '../components/Sticker'
 import { canMove, EMAIL } from '../lib/env'
 import { gsap, useGSAP } from '../lib/gsap'
 import { addLoop } from '../lib/loops'
+import { play } from '../lib/sound'
+import { swallow } from './swallow'
 import { skipsIntro } from './Intro'
 
 /** How far each letter floats and turns as the hero scrolls away. */
@@ -19,7 +22,7 @@ const DRIFT = [
   [120, 16],
 ]
 
-function Letter({ id, x }: { id: string; x: number }) {
+function Letter({ id, x, onClick }: { id: string; x: number; onClick?: () => void }) {
   const squash = (e: PointerEvent<SVGGElement>) => {
     if (!canMove()) return
     gsap.fromTo(
@@ -29,7 +32,7 @@ function Letter({ id, x }: { id: string; x: number }) {
     )
   }
   return (
-    <g className="lt" onPointerEnter={squash}>
+    <g className="lt" onPointerEnter={squash} onClick={onClick}>
       <g transform={`translate(${x} 0)`}>
         <use href={`#l${id}`} />
         {id === 'O' && (
@@ -141,10 +144,20 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
         scrollTrigger: { ...leaving, scrub: 0.4 },
       })
 
-      return addLoop(gsap.to('#rays', { rotation: 360, duration: 160, repeat: -1, ease: 'none' }))
+      return addLoop(gsap.to('#rays', { rotation: 360, duration: 160, repeat: -1, ease: 'none' }), hero)
     },
     { scope: root },
   )
+
+  // Nobody is told about this one.
+  const { contextSafe } = useGSAP({ scope: root })
+  const busy = useRef(false)
+  const onHole = contextSafe(() => {
+    if (busy.current || !canMove() || entrance.current?.isActive()) return
+    busy.current = true
+    play('gulp')
+    swallow(root.current!, () => (busy.current = false))
+  })
 
   return (
     <section ref={root} id="top">
@@ -163,13 +176,16 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
           <span>Bangalore</span>●<span>Websites that bite back</span>●
           <span>Designed, built and shipped by one guy</span>●
         </Marquee>
-        <PauseButton />
+        <div className="tbs">
+          <SoundButton />
+          <PauseButton />
+        </div>
       </div>
       <h1 className="sr">Rohith A, creative technologist in Bangalore</h1>
       <div className="hs">
         <svg className="w" viewBox="0 0 1200 340" aria-hidden="true">
           <Letter id="R" x={0} />
-          <Letter id="O" x={218} />
+          <Letter id="O" x={218} onClick={onHole} />
           <Letter id="H" x={461} />
           <Letter id="I" x={679} />
           <Letter id="T" x={782} />
@@ -177,7 +193,7 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
         </svg>
         <svg className="m" viewBox="0 0 666 800" aria-hidden="true">
           <Letter id="R" x={0} />
-          <Letter id="O" x={218} />
+          <Letter id="O" x={218} onClick={onHole} />
           <Letter id="H" x={461} />
           <g transform="translate(0 354) scale(1.31)">
             <Letter id="I" x={0} />
@@ -186,6 +202,9 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
           </g>
         </svg>
         <HeroNog />
+        <span className="spray burp" aria-hidden="true">
+          burp.
+        </span>
         <div className="say">
           <div>
             <p>

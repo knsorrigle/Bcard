@@ -6,7 +6,7 @@
 let seed = 7
 const r = (a: number, b: number) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a)
 
-export type Block = { x: number; y: number; width: number; height: number; fill?: string }
+export type Block = { x: number; y: number; width: number; height: number; fill?: string; className?: string }
 export type Shard = { d: string; fill: string; dots?: 'pw' | 'pd' }
 
 export const stars = Array.from({ length: 90 }, () => ({ cx: r(0, 1440), cy: r(-20, 400), r: r(1, 3.2) }))
@@ -20,7 +20,15 @@ const skyline = (top: [number, number], lit: number) => {
     out.push({ x, y: h, width: w + 1, height: 760 - h })
     for (let a = x + 12; a < x + w - 14; a += 20)
       for (let y = h + 16; y < 610; y += 28)
-        if (r(0, 1) < lit) out.push({ x: a, y, width: 9, height: 13, fill: r(0, 1) < 0.75 ? 'var(--pop)' : '#35D6FF' })
+        if (r(0, 1) < lit)
+          out.push({
+            x: a,
+            y,
+            width: 9,
+            height: 13,
+            fill: r(0, 1) < 0.75 ? 'var(--pop)' : '#35D6FF',
+            className: 'lit',
+          })
     x += w
   }
   return out

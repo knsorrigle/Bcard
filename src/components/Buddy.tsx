@@ -9,7 +9,7 @@ const LINES: Record<string, string> = {
   tapes: 'yes, really',
   night: 'that was last night',
   hi: 'poke the letters',
-  crt: 'type your name',
+  crt: 'go on, type it',
   card: 'it flips',
   work: 'open one',
   make: 'pick one',

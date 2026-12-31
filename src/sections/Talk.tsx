@@ -35,9 +35,13 @@ const Pick = ({ id, label, options, value, onChange }: PickProps) => (
 /** The form is one sentence. The visitor fills in the blanks. */
 export function Talk() {
   const root = useRef<HTMLElement>(null)
-  const { copy, need, setNeed } = useSite()
+  const { copy, need, setNeed, business } = useSite()
   const [name, setName] = useState('')
-  const [who, setWho] = useState(WHO[0])
+  // Until the visitor picks something, a name typed into the old computer answers this one.
+  const [picked, setWho] = useState('')
+  const company = business.trim()
+  const options = company ? [company, ...WHO] : WHO
+  const who = options.includes(picked) ? picked : options[0]
   const [when, setWhen] = useState(WHEN[0])
 
   const from = who === JUST_ME ? '' : ` from ${who}`
@@ -119,7 +123,7 @@ export function Talk() {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />{' '}
-          from <Pick id="b-who" label="Who you are" options={WHO} value={who} onChange={setWho} /> and I need{' '}
+          from <Pick id="b-who" label="Who you are" options={options} value={who} onChange={setWho} /> and I need{' '}
           <Pick id="b-what" label="What you need" options={NEEDS} value={need} onChange={setNeed} />{' '}
           <Pick id="b-when" label="When" options={WHEN} value={when} onChange={setWhen} />.
         </div>

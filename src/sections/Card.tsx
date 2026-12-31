@@ -35,7 +35,18 @@ export function Card() {
           scrollTrigger: { trigger, start: 'top 60%', end: 'top -5%', scrub: 0.8 },
         },
       )
-      gsap.fromTo('.b1', { y: -120, rotation: -12 }, { y: 120, rotation: 8, ease: 'none', scrollTrigger: passing })
+      // It bleeds in from the corner once the corner is on screen, so its flat side never shows.
+      gsap.fromTo(
+        '.b1',
+        { scale: 0, rotation: -12 },
+        {
+          scale: 1,
+          rotation: 0,
+          transformOrigin: '20% 20%',
+          ease: 'power1.out',
+          scrollTrigger: { trigger, start: 'top 12%', end: 'top -30%', scrub: 0.4 },
+        },
+      )
       gsap.fromTo('.b2', { y: 160 }, { y: -90, ease: 'none', scrollTrigger: passing })
     },
     { scope: root },

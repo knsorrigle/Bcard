@@ -8,6 +8,8 @@ export const Head = () => (
     <circle r="83" fill="#0B0A12" />
     <circle r="76" fill="#fff" />
     <circle r="67" fill="#0B0A12" />
+    {/* Light from a screen on the visor. Off unless something sets --glow. */}
+    <path d="M58 -33A67 67 0 0 1 -20 64Q48 44 58 -33Z" fill="#35D6FF" style={{ opacity: 'var(--glow, 0)' }} />
     <path d="M-46 -34A57 57 0 0 1 -18 -54" fill="none" stroke="#3b3850" strokeWidth="7" strokeLinecap="round" />
     <g className="lid">
       <path d="M-49 -13H-9C-9 13 -17 20 -29 20S-49 13 -49 -13ZM9 -13H49C49 13 41 20 29 20S9 13 9 -13Z" fill="#fff" />
