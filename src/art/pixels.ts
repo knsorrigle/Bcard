@@ -64,9 +64,6 @@ function toPath(loops: Point[][], place: (p: Point) => Point = (p) => p, digits 
 const grid = (rows: string[]): Grid => {
   return (x, y) => rows[y]?.[x] === '#'
 }
-/** A drawing made of # and spaces. */
-export const pixels = (rows: string[]) => toPath(trace(grid(rows), Math.max(...rows.map((r) => r.length)), rows.length))
-
 /** Fat letters, two cells thick, for the headline and the SentinelAI banner. */
 const FAT: Record<string, string> = {
   A: '.####.|######|##..##|######|######|##..##|##..##',
