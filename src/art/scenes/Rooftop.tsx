@@ -4,7 +4,7 @@ export const Rooftop = () => (
     <linearGradient id="g5" x2="0" y2="1">
       <stop stopColor="#2A1B6B" />
       <stop offset=".6" stopColor="#C2338F" />
-      <stop offset="1" stopColor="#FF8A5C" />
+      <stop offset="1" stopColor="#FF5C8F" />
     </linearGradient>
     <rect width="400" height="400" fill="url(#g5)" />
     <circle cx="200" cy="112" r="62" fill="var(--pop)" />

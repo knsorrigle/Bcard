@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { BalloonLetters } from '../art/BalloonLetters'
 import { Sticker } from '../components/Sticker'
+import { inflate } from '../lib/balloons'
 import { canMove, EMAIL } from '../lib/env'
 import { gsap, useGSAP } from '../lib/gsap'
 import { useSite } from '../lib/site'
@@ -54,10 +55,9 @@ export function Talk() {
   }
 
   useGSAP(
-    (_, contextSafe) => {
+    () => {
       if (!canMove()) return
-      const balloons = gsap.utils.toArray<SVGGElement>('.bl')
-      gsap.from(balloons, {
+      gsap.from('.bl', {
         y: 420,
         rotation: () => gsap.utils.random(-50, 50),
         scale: 0.3,
@@ -73,26 +73,7 @@ export function Talk() {
         scrollTrigger: { trigger: root.current, start: 'top 70%', end: 'bottom 80%', scrub: 0.5 },
       })
 
-      const listening = new AbortController()
-      balloons.forEach((balloon) => {
-        const poke = contextSafe!(() => {
-          gsap.fromTo(
-            balloon,
-            { scaleX: 1.22, scaleY: 0.72 },
-            {
-              scaleX: 1,
-              scaleY: 1,
-              transformOrigin: '50% 100%',
-              duration: 1.3,
-              ease: 'elastic.out(1.3,.25)',
-              overwrite: 'auto',
-            },
-          )
-        })
-        balloon.addEventListener('pointerenter', poke, { signal: listening.signal })
-        balloon.addEventListener('click', poke, { signal: listening.signal })
-      })
-      return () => listening.abort()
+      return inflate(root.current!.querySelector('#say')!)
     },
     { scope: root },
   )
