@@ -3,7 +3,8 @@ import { Blobs } from '../art/Blobs'
 import { NogFace } from '../art/icons'
 import { QrCode } from '../art/QrCode'
 import { Sticker } from '../components/Sticker'
-import { canMove, EMAIL, finePointer } from '../lib/env'
+import { count } from '../lib/count'
+import { canMove, CONTACT, EMAIL, finePointer } from '../lib/env'
 import { gsap } from '../lib/gsap'
 import { useSite } from '../lib/site'
 import { play } from '../lib/sound'
@@ -60,6 +61,7 @@ export function Card() {
     button.current!.classList.remove('mv')
     setTurns(turns + 1)
     play('flip')
+    count('card-flipped')
   }
   // The card leans towards the mouse. Straight to the DOM, because this fires on every move.
   const lean = (e: PointerEvent) => {
@@ -84,12 +86,19 @@ export function Card() {
         <h2 ref={heading} className="stk">
           Take my card
         </h2>
-        <p>
+        <p className="desk">
           {hung ? 'Swing it around, get it out of your system. ' : ''}
           Flip it, then point your phone camera at the code. It saves my name, email and portfolio straight to your
           contacts.
         </p>
+        <p className="hand">
+          One tap saves my name, email and portfolio straight to your contacts. The code on the back is for someone
+          else's phone, so show them.
+        </p>
         <div className="bs">
+          <a className="b pk" href={CONTACT}>
+            Save contact
+          </a>
           <button className="b" id="fb" onClick={flip}>
             {qrUp ? 'Flip back' : 'Flip it'}
           </button>
