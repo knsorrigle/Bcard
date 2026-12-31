@@ -4,11 +4,8 @@ import { gsap, SplitText } from './gsap'
 import { useSite } from './site'
 import { useScene } from './useScene'
 
-/**
- * Section headings arrive letter by letter. They come from below, or from the right in the part of the page where
- * everything is already moving left.
- */
-export function useHeadingReveal(heading: RefObject<HTMLElement | null>, from: 'below' | 'right' = 'below') {
+/** Section headings whip in from the right, letter by letter, in the part of the page where everything moves left. */
+export function useHeadingReveal(heading: RefObject<HTMLElement | null>) {
   const { fontsReady } = useSite()
   useScene(
     () => {
@@ -18,13 +15,13 @@ export function useHeadingReveal(heading: RefObject<HTMLElement | null>, from: '
       const split = new SplitText(text, { type: 'words,chars', charsClass: 'char', wordsClass: 'word', aria: 'hidden' })
       const title = text.closest('h2')!
       title.setAttribute('aria-label', (title.textContent ?? '').replace(/\s+/g, ' ').trim())
+      // Tied to the scroll, so the space for a heading is never on screen without the heading.
       gsap.from(split.chars, {
-        ...(from === 'right' ? { x: () => innerWidth * 0.5, skewX: -40 } : { yPercent: 110, rotation: 12 }),
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.025,
-        ease: from === 'right' ? 'back.out(1.1)' : 'back.out(1.8)',
-        scrollTrigger: { trigger: text, start: 'top 86%' },
+        x: () => innerWidth * 0.7,
+        skewX: -36,
+        ease: 'power2.out',
+        stagger: 0.03,
+        scrollTrigger: { trigger: text, start: 'top 106%', end: 'top 74%', scrub: true, invalidateOnRefresh: true },
       })
     },
     { dependencies: [fontsReady] },

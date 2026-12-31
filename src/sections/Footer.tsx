@@ -31,7 +31,7 @@ export function Footer({ onAgain }: { onAgain: () => void }) {
         transformOrigin: '50% 100%',
         stagger: 0.05,
         ease: 'power2.out',
-        scrollTrigger: { trigger: glow, start: 'top 85%', end: 'top 25%', scrub: 0.6 },
+        scrollTrigger: { trigger: glow, start: 'top 85%', end: 'top 25%', scrub: true },
       })
       gsap
         .timeline({ scrollTrigger: { trigger: glow, start: 'top 45%' } })
@@ -44,7 +44,7 @@ export function Footer({ onAgain }: { onAgain: () => void }) {
         {
           attr: { d: 'M0 121V70C200 10 360 10 600 60S1020 120 1200 40V121Z' },
           ease: 'none',
-          scrollTrigger: { trigger: glow, start: 'center bottom', end: 'bottom 40%', scrub: 0.6 },
+          scrollTrigger: { trigger: glow, start: 'center bottom', end: 'bottom 40%', scrub: true },
         },
       )
       gsap.from('.nw svg', {

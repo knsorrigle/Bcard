@@ -36,7 +36,7 @@ function stretchLetters(heading: HTMLElement, chars: Element[]) {
   return () => listening.abort()
 }
 
-/** The planet's lilac comes up from below, and the headline comes up with it. Then the website starts talking. */
+/** A planet comes up over the rooftop with the headline on it. Then the website starts talking. */
 export function Manifesto() {
   const root = useRef<HTMLElement>(null)
   const { fontsReady } = useSite()
@@ -50,23 +50,17 @@ export function Manifesto() {
       letters.forEach((l) => gsap.set(l, { svgOrigin: l.dataset.o }))
       const middle = { transformOrigin: '50% 50%' }
 
-      // Up faster than the page at first, so the flood is never just a colour, then slower while it is being read.
-      gsap
-        .timeline({ scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top top', scrub: 0.4 } })
-        .fromTo(heading, { y: 0 }, { y: () => innerHeight * -0.3, duration: 0.4, ease: 'sine.out' })
-        .to(heading, { y: 0, duration: 0.6, ease: 'sine.inOut' })
-      // The letters are thrown up by the flood, still stretched, and land while it is still moving.
-      gsap
-        .timeline({
-          defaults: { ease: 'power2.out' },
-          scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 18%', scrub: 0.4 },
-        })
-        .from(letters, { y: (i) => 420 + (i % 3) * 160, scaleY: 2.4, duration: 1, stagger: 0.035 }, 0)
-        .from(block.querySelector('.halo'), { scale: 0.5, y: 700, ...middle, duration: 1.4 }, 0.3)
-        .from(block.querySelector('.glow'), { scale: 0.3, y: 700, ...middle, duration: 1.4 }, 0.5)
+      // The edge of the planet throws the letters up, still stretched. Every one is on screen from the start.
+      gsap.from(letters, {
+        y: (i) => 60 + (i % 3) * 46,
+        scaleY: 1.7,
+        ease: 'power2.out',
+        stagger: 0.05,
+        scrollTrigger: { trigger: heading, start: 'top 98%', end: 'top 34%', scrub: true },
+      })
 
       // One bubble per beat.
-      const gossip = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top 10%' } })
+      const gossip = gsap.timeline({ scrollTrigger: { trigger: heading, start: 'top 34%' } })
       gossip
         .from('.gos', {
           scale: 0,
@@ -108,6 +102,7 @@ export function Manifesto() {
 
   return (
     <section ref={root} id="hi">
+      <i className="edge" aria-hidden="true" />
       <h2>
         <span className="sr">Your website is talking behind your back</span>
         <PixelTitle />
