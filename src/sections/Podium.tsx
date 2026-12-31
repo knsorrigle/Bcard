@@ -1,4 +1,5 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { Crate, DeadPixels, Field, Jukebox, Krishimanthan, Orbits, Sentinel, SpaceApps } from '../art/Banners'
 import { NogClimber } from '../art/NogClimber'
 import { canMove } from '../lib/env'
 import { gsap, ScrollTrigger } from '../lib/gsap'
@@ -6,22 +7,65 @@ import { play } from '../lib/sound'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
 import { useScene } from '../lib/useScene'
 
+type BannerProps = {
+  className?: string
+  name: string
+  place: string
+  pattern: ReactNode
+  title: ReactNode
+  art?: ReactNode
+  /** Something that lives on its top edge. */
+  ledge?: ReactNode
+  children: ReactNode
+}
+
+/** One result as a tournament banner: pattern, cut-out, packed title, facts, crop marks. */
+const Banner = ({ className = '', name, place, pattern, title, art, ledge, children }: BannerProps) => (
+  <li className={`bn ${className}`}>
+    {ledge}
+    <div className="fr">
+      {pattern}
+      <h3 className="sr">{name}</h3>
+      {art}
+      {title}
+      <p className="inf">
+        <b>{place}</b>
+        {children}
+      </p>
+      <i className="crop" />
+    </div>
+  </li>
+)
+
 export function Podium() {
   const root = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
-  useHeadingReveal(heading)
+  useHeadingReveal(heading, 'right')
   useScene(
     () => {
       if (!canMove()) return
-      gsap
-        .timeline({ scrollTrigger: { trigger: '.wn', start: 'top 80%' } })
-        .from('.wn>div', { yPercent: 110, duration: 0.8, stagger: 0.14, ease: 'back.out(1.3)' })
-        .from(
-          '.wn b',
-          { scale: 0, transformOrigin: '0% 100%', duration: 0.6, stagger: 0.12, ease: 'back.out(2.5)' },
-          0.45,
-        )
+      // The banners carry on in the direction the page was already going, and stop with a thump.
+      gsap.utils.toArray<HTMLElement>('.bn').forEach((banner) => {
+        const parts = gsap.utils.selector(banner)
+        gsap
+          .timeline({
+            defaults: { ease: 'power2.out', duration: 1 },
+            scrollTrigger: { trigger: banner, start: 'top 108%', end: 'top 58%', scrub: 0.3 },
+          })
+          .from(parts('.fr'), { x: () => innerWidth * 1.05, skewX: -14 }, 0)
+          .from(parts('.fr>svg:not(.pt)'), { x: () => innerWidth * 0.6, stagger: 0.1 }, 0.1)
+          .from(parts('.inf'), { x: () => innerWidth * 0.6 }, 0.3)
+        gsap.from(parts('.inf b'), {
+          scale: 2.6,
+          autoAlpha: 0,
+          rotation: -18,
+          duration: 0.26,
+          ease: 'power3.in',
+          onComplete: () => play('slam'),
+          scrollTrigger: { trigger: banner, start: 'top 54%' },
+        })
+      })
 
       // Second place is still a climb. The body starts behind the ledge, the hands get there first.
       // Origins first: gsap keeps an offset if one changes halfway through a transform.
@@ -81,7 +125,7 @@ export function Podium() {
           root.current!.querySelector<HTMLElement>('.nc')!.removeAttribute('style')
         }, '+=1.4')
       gsap.set('.nc', { '--px': '0px', '--py': '-3px' })
-      ScrollTrigger.create({ trigger: '.wn>div:last-child', start: 'top 72%', once: true, onEnter: () => climb.play() })
+      ScrollTrigger.create({ trigger: '.bn:last-child', start: 'top 66%', once: true, onEnter: () => climb.play() })
     },
     { scope: root },
   )
@@ -89,24 +133,37 @@ export function Podium() {
   return (
     <section ref={root} id="win">
       <h2 ref={heading}>Three podiums, zero sleep</h2>
-      <div className="wn">
-        <div style={{ '--ht': 'clamp(260px,29vw,430px)' }}>
-          <b>1st</b>
-          <strong>Krishimanthan</strong>
-          36-hour agriculture hackathon, with Moulya
-        </div>
-        <div style={{ '--ht': 'clamp(300px,35vw,510px)' }}>
-          <b>1st</b>
-          <strong>NASA Space Apps 2026</strong>
-          Local event, with Earth Jukebox
-        </div>
-        <div style={{ '--ht': 'clamp(230px,23vw,340px)' }}>
-          <NogClimber />
-          <b>2nd</b>
-          <strong>SentinelAI</strong>
-          24-hour hackathon at Rajeev Institute of Technology
-        </div>
-      </div>
+      <ul className="bns">
+        <Banner name="Krishimanthan" place="1st" pattern={<Field />} title={<Krishimanthan />} art={<Crate />}>
+          <span>36 hours</span>
+          <span>Agriculture hackathon</span>
+          <span>With Moulya</span>
+        </Banner>
+        <Banner
+          className="night"
+          name="NASA Space Apps 2026"
+          place="1st"
+          pattern={<Orbits />}
+          title={<SpaceApps />}
+          art={<Jukebox />}
+        >
+          <span>NASA Space Apps</span>
+          <span>Local event</span>
+          <span>With Earth Jukebox</span>
+        </Banner>
+        <Banner
+          className="screen"
+          name="SentinelAI"
+          place="2nd"
+          pattern={<DeadPixels />}
+          title={<Sentinel />}
+          ledge={<NogClimber />}
+        >
+          <span>24 hours</span>
+          <span>Hackathon</span>
+          <span>Rajeev Institute of Technology</span>
+        </Banner>
+      </ul>
     </section>
   )
 }

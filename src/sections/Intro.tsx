@@ -42,7 +42,7 @@ export function Intro({ onLeave }: { onLeave: () => void }) {
   useGSAP(
     () => {
       if (!canMove()) return
-      const box = root.current!.querySelector(innerWidth <= 700 ? '.m' : '.w')!
+      const box = [...root.current!.children].find((svg) => svg.getClientRects().length)!
       const intro = gsap.timeline({ onComplete: () => setDone(true) })
       box.querySelectorAll('.f').forEach((frame, i) => intro.set(frame, { visibility: 'visible' }, 0.18 + i * 0.2))
       intro

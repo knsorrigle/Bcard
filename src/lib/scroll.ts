@@ -22,6 +22,8 @@ export const scrollVelocity = () => lenis?.velocity ?? 0
 export const lockScroll = () => lenis?.stop()
 export const unlockScroll = () => lenis?.start()
 
+export const jumpToTop = () => lenis?.scrollTo(0, { immediate: true, force: true })
+
 /** Smooth when motion is allowed, plain browser scrolling when it is not. */
 export function scrollToTarget(target: HTMLElement | number, options: ScrollToOptions = {}) {
   if (lenis) lenis.scrollTo(target, { duration: 1.4, ...options })

@@ -17,7 +17,7 @@ export function printIn(panel: HTMLElement) {
       watch.disconnect()
       run = print(panel)
       // Panels that arrive together print left to right.
-      run.delay((Math.max(0, entry.boundingClientRect.left) / innerWidth) * 0.4)
+      run.delay((Math.max(0, entry.boundingClientRect.left) / innerWidth) * 0.15)
     },
     { threshold: 0.22 },
   )

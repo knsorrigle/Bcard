@@ -3,16 +3,21 @@ import { explosion } from '../art/generated'
 import { OldComputer } from '../art/OldComputer'
 import { Shards } from '../components/Shards'
 import { canMove } from '../lib/env'
-import { gsap } from '../lib/gsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
+import { hit } from '../lib/hit'
 import { scrollToTarget } from '../lib/scroll'
 import { useSite } from '../lib/site'
-import { play } from '../lib/sound'
 import { useScene } from '../lib/useScene'
 
 /** Where in the scroll the boring website gives up. */
 const BANG = 0.28
+/** How much extra scroll the camera needs first, to back out of the headline. */
+const BACK = 0.24
 
-/** The visitor's boring website explodes into a loud one, then its screen swallows the page. */
+/**
+ * The page so far turns out to be on the screen of an old computer. The visitor's boring website explodes into a loud
+ * one, then the screen swallows the page.
+ */
 export function Computer() {
   const root = useRef<HTMLElement>(null)
   const { business, setBusiness } = useSite()
@@ -42,23 +47,49 @@ export function Computer() {
         flood.style.clipPath = `inset(${edges.map((e) => Math.max(0, e * k) + 'px').join(' ')} round ${16 * k}px)`
       }
 
+      // The section above shrinks until it is exactly the picture on the screen.
+      const page = document.querySelector<HTMLElement>('#hi')!
+      let top = 0
+      const measure = () => void (top = section.offsetTop - page.offsetTop)
+      const camera = { back: 0 }
+      const backOut = () => {
+        const { back } = camera
+        page.style.visibility = back === 1 ? 'hidden' : ''
+        if (back === 0 || back === 1) {
+          page.style.transform = page.style.clipPath = ''
+          return
+        }
+        const s = screen.getBoundingClientRect()
+        const [w, h] = [innerWidth, innerHeight]
+        const { interpolate } = gsap.utils
+        const size = [interpolate(w, s.width, back), interpolate(h, s.height, back)]
+        const middle = [interpolate(w / 2, s.left + s.width / 2, back), interpolate(h / 2, s.top + s.height / 2, back)]
+        const k = size[0] / w
+        // Where the page would be by now if it had only been scrolled.
+        const y = section.getBoundingClientRect().top - top
+        const cut = [h / 2 - size[1] / 2 / k - y, page.offsetHeight - (h / 2 + size[1] / 2 / k - y)]
+        page.style.transformOrigin = '0 0'
+        page.style.transform = `translate(${middle[0] - size[0] / 2}px,${middle[1] + k * (y - h / 2) - y}px) scale(${k})`
+        page.style.clipPath = `inset(${cut[0]}px 0 ${Math.max(0, cut[1])}px round ${(back * 14) / k}px)`
+      }
+      measure()
+      ScrollTrigger.addEventListener('refreshInit', measure)
+
       let loud = false
+      const scene = gsap.timeline({
+        defaults: { ease: 'none' },
+        onUpdate: backOut,
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+      })
       const pop = gsap.timeline({
         defaults: { ease: 'none' },
-        // On the timeline, not the trigger: the scrub keeps easing after the scroll has stopped.
         onUpdate: () => {
           const p = pop.progress()
           swallow(p)
           if (p > BANG !== loud) {
             loud = !loud
-            if (loud) play('slam')
+            if (loud) hit()
           }
-        },
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.4,
         },
       })
       pop
@@ -88,6 +119,12 @@ export function Computer() {
         .to('#mon', { scale: 1.5, duration: 0.2, ease: 'power1.in' }, 0.62)
         .to('#t2', { autoAlpha: 0, y: -80, duration: 0.05 }, 0.62)
         .to({}, { duration: 0.18 }, 0.82)
+      scene.to(camera, { back: 1, duration: BACK, ease: 'power2.inOut' }).add(pop)
+
+      return () => {
+        ScrollTrigger.removeEventListener('refreshInit', measure)
+        page.removeAttribute('style')
+      }
     },
     { scope: root },
   )
@@ -96,11 +133,11 @@ export function Computer() {
     e.preventDefault()
     if (!canMove()) return
     const { top, height } = root.current!.getBoundingClientRect()
-    scrollToTarget(scrollY + top + (height - innerHeight) * 0.5, { duration: 1.6 })
+    scrollToTarget(scrollY + top + ((height - innerHeight) * (BACK + 0.5)) / (BACK + 1), { duration: 1.6 })
   }
 
   return (
-    <section ref={root} id="crt" className="scene" style={{ '--len': 300 }}>
+    <section ref={root} id="crt" className="scene" style={{ '--len': 350 }}>
       <div className="stage">
         <div id="bg2">
           <i className="dots" />

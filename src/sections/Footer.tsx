@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { SignaturePaths } from '../art/Signature'
 import { Marquee } from '../components/Marquee'
+import { again } from '../lib/again'
 import { canMove, EMAIL, finePointer } from '../lib/env'
 import { gsap } from '../lib/gsap'
 import { signTrail } from '../lib/signTrail'
@@ -16,7 +17,7 @@ const LETTERS = [
   ['H', 995],
 ] as const
 
-export function Footer() {
+export function Footer({ onAgain }: { onAgain: () => void }) {
   const root = useRef<HTMLElement>(null)
   const { copy } = useSite()
 
@@ -152,6 +153,7 @@ export function Footer() {
           LinkedIn
         </a>
         <a href={`mailto:${EMAIL}`}>Email</a>
+        <button onClick={(e) => again(e.currentTarget, onAgain)}>Run it back</button>
       </nav>
     </footer>
   )

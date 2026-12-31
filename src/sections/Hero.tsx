@@ -7,20 +7,11 @@ import { SoundButton } from '../components/SoundButton'
 import { Sticker } from '../components/Sticker'
 import { canMove, EMAIL } from '../lib/env'
 import { gsap, useGSAP } from '../lib/gsap'
+import { hit } from '../lib/hit'
 import { addLoop } from '../lib/loops'
 import { play } from '../lib/sound'
 import { swallow } from './swallow'
 import { skipsIntro } from './Intro'
-
-/** How far each letter floats and turns as the hero scrolls away. */
-const DRIFT = [
-  [150, -9],
-  [60, 14],
-  [210, -6],
-  [90, 12],
-  [250, -10],
-  [120, 16],
-]
 
 function Letter({ id, x, onClick }: { id: string; x: number; onClick?: () => void }) {
   const squash = (e: PointerEvent<SVGGElement>) => {
@@ -88,6 +79,7 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
         .from('.bar,.tape', { yPercent: -140, duration: 0.5, ease: 'power3.out' }, 0.25)
         .from('#hnog', { y: -900, rotation: -24, transformOrigin: '50% 100%', duration: 0.55, ease: 'power3.in' }, 0.35)
         .addLabel('hit', 0.9)
+        .add(hit, 'hit')
         .fromTo(
           '#hnog',
           { scaleY: 0.72, scaleX: 1.18 },
@@ -123,26 +115,8 @@ export function Hero({ entrance }: { entrance: RefObject<gsap.core.Timeline | nu
         )
         .from('.st', { scale: 0, rotation: '-=120', duration: 0.7, stagger: 0.1, ease: 'back.out(2)' }, 'hit+=.2')
       slam.progress(1e-4).pause()
-      if (skipsIntro()) slam.progress(1)
+      if (skipsIntro()) slam.progress(1, true)
       entrance.current = slam
-
-      const leaving = { trigger: hero, start: 'top top', end: 'bottom top' }
-      letters.forEach((letter, i) =>
-        gsap.to(letter.firstElementChild, {
-          y: '-=' + DRIFT[i][0],
-          rotation: DRIFT[i][1],
-          transformOrigin: '50% 50%',
-          ease: 'none',
-          scrollTrigger: { ...leaving, scrub: 0.6 },
-        }),
-      )
-      gsap.to('#hn', {
-        y: () => innerHeight * 0.12,
-        scale: 1.1,
-        transformOrigin: '50% 100%',
-        ease: 'none',
-        scrollTrigger: { ...leaving, scrub: 0.4 },
-      })
 
       return addLoop(gsap.to('#rays', { rotation: 360, duration: 160, repeat: -1, ease: 'none' }), hero)
     },

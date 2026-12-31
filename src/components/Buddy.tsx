@@ -46,8 +46,10 @@ export function Buddy() {
       const middle = innerHeight * 0.55
       let id = ''
       for (const key in LINES) {
-        const box = document.getElementById(key)!.getBoundingClientRect()
-        if (box.top < middle && box.bottom > middle) id = key
+        // Sections overlap where one turns into the next. The first one that has not left yet has the floor.
+        const section = document.getElementById(key)!
+        const box = section.getBoundingClientRect()
+        if (!id && box.top < middle && box.bottom > middle && section.style.visibility !== 'hidden') id = key
       }
       // The hero has its own button on wide screens. Two on one screen is begging.
       if (id === 'top' && heroButton.getBoundingClientRect().bottom > 0) id = ''
