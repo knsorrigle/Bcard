@@ -947,9 +947,13 @@ html:not(.mo) #planet {
   margin-top: -95svh;
   z-index: 2;
 }
-.mo #card {
-  margin-top: -58svh;
+html.mo #card {
+  --under: 84svh;
+  margin-top: calc(-1 * var(--under));
   z-index: 2;
+  /* The part that lies over the computer is see-through, so the card flies out while the screen is still growing. */
+  background: linear-gradient(transparent calc(var(--under) - 3px), var(--card) 0);
+  overflow-y: visible;
 }
 /* The computer waits underneath. The headline section carries on past its last line, so there is lilac left to shrink. */
 .mo #hi {
@@ -1152,7 +1156,7 @@ html:not(.mo) #bg2 {
   z-index: 2;
 }
 #card > :is(.t, .c, .hang) {
-  translate: var(--away, 0) 0;
+  translate: var(--away, 0) var(--rise, 0);
 }
 .stk {
   color: var(--p);

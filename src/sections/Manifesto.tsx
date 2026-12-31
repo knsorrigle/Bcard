@@ -50,18 +50,23 @@ export function Manifesto() {
       letters.forEach((l) => gsap.set(l, { svgOrigin: l.dataset.o }))
       const middle = { transformOrigin: '50% 50%' }
 
+      // Up faster than the page at first, so the flood is never just a colour, then slower while it is being read.
+      gsap
+        .timeline({ scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top top', scrub: 0.4 } })
+        .fromTo(heading, { y: 0 }, { y: () => innerHeight * -0.3, duration: 0.4, ease: 'sine.out' })
+        .to(heading, { y: 0, duration: 0.6, ease: 'sine.inOut' })
       // The letters are thrown up by the flood, still stretched, and land while it is still moving.
       gsap
         .timeline({
           defaults: { ease: 'power2.out' },
-          scrollTrigger: { trigger: heading, start: 'top 105%', end: 'top 26%', scrub: 0.4 },
+          scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 18%', scrub: 0.4 },
         })
         .from(letters, { y: (i) => 420 + (i % 3) * 160, scaleY: 2.4, duration: 1, stagger: 0.035 }, 0)
         .from(block.querySelector('.halo'), { scale: 0.5, y: 700, ...middle, duration: 1.4 }, 0.3)
         .from(block.querySelector('.glow'), { scale: 0.3, y: 700, ...middle, duration: 1.4 }, 0.5)
 
       // One bubble per beat.
-      const gossip = gsap.timeline({ scrollTrigger: { trigger: heading, start: 'top 22%' } })
+      const gossip = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top 10%' } })
       gossip
         .from('.gos', {
           scale: 0,
