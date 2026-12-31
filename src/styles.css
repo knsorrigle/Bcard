@@ -46,6 +46,10 @@ html {
 html:not(.mo) {
   scroll-behavior: smooth;
 }
+/* Whatever the keyboard lands on stays clear of Nog in the corner. The hero has no corner Nog, and scrolling it dives. */
+section:not(#top) :focus-visible {
+  scroll-margin-bottom: 120px;
+}
 body {
   margin: 0;
   color-scheme: light;
@@ -174,7 +178,6 @@ svg {
 .char,
 .word {
   display: inline-block;
-  will-change: transform;
 }
 @keyframes spin {
   to {
@@ -987,6 +990,12 @@ html.mo #card {
   opacity: 0;
   pointer-events: none;
 }
+/* A section nowhere near the screen: not drawn, not looping, still as tall as it was. */
+.far {
+  --run: paused;
+  content-visibility: auto;
+  height: var(--tall) !important;
+}
 /* the ink that takes the end of the page back to the start */
 .drain {
   position: fixed;
@@ -1348,6 +1357,8 @@ html:not(.mo) #bg2 {
 #work {
   background: var(--w);
   position: relative;
+  /* the services cover the low corner of the tilted strip */
+  margin-bottom: -4vw;
 }
 #work .hd {
   padding: 0 var(--g);
@@ -1373,7 +1384,7 @@ html:not(.mo) #bg2 {
 .strip {
   background: var(--k);
   rotate: -2.4deg;
-  margin: 34px -3vw -4vw;
+  margin: 34px -3vw 0;
   padding: 30px 0 calc(4vw + 40px);
 }
 #sc {
@@ -1508,6 +1519,9 @@ html:not(.mo) #bg2 {
 .ar svg {
   width: 24px;
 }
+.hz #work {
+  margin-bottom: 0;
+}
 .hz #work .stage {
   height: var(--vh);
   padding-top: clamp(76px, 11svh, 120px);
@@ -1517,7 +1531,7 @@ html:not(.mo) #bg2 {
 }
 .hz #work .strip {
   flex: 1;
-  margin-top: 4svh;
+  margin-block: 4svh -4vw;
   padding-top: 3svh;
 }
 .hz #sc {
@@ -1965,7 +1979,7 @@ html:not(.mo) #bg2 {
   }
 }
 /* Text that flies in is painted once and then moved. */
-.mo :is(.sv > *, .fr, .fr > svg, .inf) {
+.mo section:not(.far) :is(.sv > *, .fr, .fr > svg, .inf) {
   will-change: transform;
 }
 /* printer's marks in the corners */

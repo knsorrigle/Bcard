@@ -1,8 +1,19 @@
 import { useEffect, useState, type ComponentType, type RefObject } from 'react'
 import type Lanyard from '../components/lanyard/Lanyard'
 import { canMove } from './env'
+import { scrollVelocity } from './scroll'
 
 type Props = Parameters<typeof Lanyard>[0]
+
+/** Building the card takes a moment, so that waits until the page stands still, or until the card is about to show. */
+const calm = (section: HTMLElement) =>
+  new Promise<void>((go) => {
+    const look = () => {
+      if (Math.abs(scrollVelocity()) < 0.5 || section.getBoundingClientRect().top < innerHeight * 1.6) go()
+      else setTimeout(look, 120)
+    }
+    look()
+  })
 
 /**
  * The 3D card on a strap. Only for a mouse on a wide screen, and only downloaded when the section is near.
@@ -21,9 +32,14 @@ export function useLanyard(section: RefObject<HTMLElement | null>) {
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        import('../components/lanyard/Lanyard').then((m) => alive && setCard(() => m.default)).catch(() => {})
+        import('../components/lanyard/Lanyard')
+          .then(async (m) => {
+            await calm(section.current!)
+            if (alive) setCard(() => m.default)
+          })
+          .catch(() => {})
       },
-      { rootMargin: '250% 0px' },
+      { rootMargin: '400% 0px' },
     )
     const fit = () => {
       near.disconnect()

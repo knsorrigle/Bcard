@@ -102,16 +102,9 @@ export function Rush() {
         }
       }
 
-      // Tabbing back into the hero has to bring it back.
-      const onFocus = (e: FocusEvent) => {
-        const low = (e.target as Element).closest('.say')
-        if (camera.dive) scrollToTarget(low ? section.offsetTop : 0, { duration: 0.6 })
-      }
-      hero.addEventListener('focusin', onFocus)
-
       measure()
       ScrollTrigger.addEventListener('refreshInit', measure)
-      gsap
+      const move = gsap
         .timeline({
           defaults: { ease: 'none' },
           scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.35 },
@@ -121,6 +114,17 @@ export function Rush() {
         .to(camera, { drift: 1, duration: 0.3 }, 0.45)
         .to(camera, { fly: 1, duration: 0.32, ease: 'power1.inOut' }, 0.68)
       draw()
+
+      // Tabbing into the hero must not fall into it, and tabbing back has to bring it back.
+      const onFocus = (e: FocusEvent) => {
+        const low = (e.target as Element).closest('.say')
+        // After the browser has done its own scrolling.
+        requestAnimationFrame(() => {
+          const { start } = move.scrollTrigger!
+          if (scrollY > start) scrollToTarget(low ? start : 0, { duration: 0.6 })
+        })
+      }
+      hero.addEventListener('focusin', onFocus)
 
       // The words never quite stop.
       const idle = gsap.to({}, { duration: 1, repeat: -1 })

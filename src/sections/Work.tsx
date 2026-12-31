@@ -72,9 +72,25 @@ export function Work() {
           invalidateOnRefresh: true,
         },
       })
+      // The strip only hangs straight once the section fills the screen, so the keyboard takes the page there.
+      const section = root.current!
+      const settle = (e: FocusEvent) => {
+        const focused = e.target as HTMLElement
+        const panel = focused.closest<HTMLElement>('.pn')
+        const sideways = document.documentElement.classList.contains('hz')
+        if (!focused.matches(':focus-visible') || focused.closest('dialog') || (panel && sideways)) return
+        if (section.getBoundingClientRect().top > 0) scrollToTarget(section, { duration: 0.5 })
+        if (!panel) return
+        // After the browser has done its own scrolling.
+        requestAnimationFrame(() => {
+          const row = strip.current!
+          const edge = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft)
+          row.scrollTo({ left: row.scrollLeft + panel.getBoundingClientRect().left - edge })
+        })
+      }
+      section.addEventListener('focusin', settle)
       const mm = gsap.matchMedia()
       mm.add('(min-width:900px) and (min-height:560px)', () => {
-        const section = root.current!
         const row = strip.current!
         const html = document.documentElement
         const scenes = section.querySelectorAll('.pn .im')
@@ -116,7 +132,13 @@ export function Work() {
         )
 
         const skew = gsap.quickTo(scenes, 'skewX', { duration: 0.4, ease: 'power3' })
-        const lean = () => void skew(gsap.utils.clamp(-7, 7, scrollVelocity() * -0.12))
+        let leaning = 0
+        const lean = () => {
+          const next = gsap.utils.clamp(-7, 7, scrollVelocity() * -0.12)
+          if (next === leaning || section.classList.contains('far')) return
+          leaning = next
+          skew(next)
+        }
         gsap.ticker.add(lean)
 
         // Tabbing to a panel scrolls the page to where that panel is on screen.
@@ -128,7 +150,8 @@ export function Work() {
           if (!panel || !button.matches(':focus-visible') || (left > 0 && right < innerWidth)) return
           const { start, end } = tween.scrollTrigger!
           row.closest('.strip')!.scrollLeft = 0
-          const at = Math.min(1, (panel.offsetLeft / distance()) * 0.9)
+          const first = (row.firstElementChild as HTMLElement).offsetLeft
+          const at = Math.min(1, ((panel.offsetLeft - first) / distance()) * 0.9)
           scrollToTarget(start + (end - start) * at, { duration: 0.5 })
         }
         row.addEventListener('focusin', onFocus)
@@ -144,6 +167,7 @@ export function Work() {
         }
       })
       return () => {
+        section.removeEventListener('focusin', settle)
         mm.revert()
         unprint.forEach((stop) => stop())
       }

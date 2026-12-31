@@ -17,9 +17,12 @@ import { HireMe } from './stickers/HireMe'
 import { NogHead } from './stickers/NogHead'
 import { PixelHeart } from './stickers/PixelHeart'
 
-/** Every shared drawing, mounted once. The rest of the page points at them with <use href="#id">. */
+/**
+ * Every shared drawing, mounted once. The rest of the page points at them with <use href="#id">.
+ * Nobody sees these originals, so their own loops stay off. The copies run their own.
+ */
 export const Sprite = () => (
-  <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+  <svg width="0" height="0" style={{ position: 'absolute', '--run': 'paused' }} aria-hidden="true">
     <defs>
       <Letters />
       <Head />

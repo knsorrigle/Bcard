@@ -1,21 +1,29 @@
 import { gsap } from './gsap'
 
-const CELL = 17
+const CELL = 19
 const ANGLE = (24 * Math.PI) / 180
+/** Drawings in one print. Shown for about two screen frames each, like cartoons. */
+const FRAMES = 28
 
 /**
  * A panel prints itself: blank paper, then pink and blue dots a little out of register, then the picture
  * swells through until the dots meet. From the dot grid of the React Bits PixelTransition, turned into a halftone.
+ * All those dots are too much to draw while the page moves, so the frames are drawn ahead and played back like a film.
  * Returns the cleanup.
  */
 export function printIn(panel: HTMLElement) {
   panel.classList.add('blank')
   let run: gsap.core.Tween | undefined
+  let film: Film | undefined
+  const load = () => (film ??= borrow(panel.clientWidth, panel.clientHeight))
+  // Not during the entrance of the page, that one needs every frame.
+  const soon = setTimeout(load, 3000)
   const watch = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return
       watch.disconnect()
-      run = print(panel)
+      clearTimeout(soon)
+      run = print(panel, load())
       // Panels that arrive together print left to right.
       run.delay((Math.max(0, entry.boundingClientRect.left) / innerWidth) * 0.15)
     },
@@ -23,23 +31,46 @@ export function printIn(panel: HTMLElement) {
   )
   watch.observe(panel)
   return () => {
+    clearTimeout(soon)
     watch.disconnect()
     run?.progress(1)
+    film?.giveBack()
     panel.classList.remove('blank')
   }
 }
 
-function print(panel: HTMLElement) {
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')!
-  canvas.className = 'ink'
-  canvas.setAttribute('aria-hidden', 'true')
+/** Runs in the gaps between screen frames. Safari has no such thing, so there it is a slow drip. */
+const inGaps = (job: () => void) => {
+  if (!('requestIdleCallback' in window)) {
+    const id = setTimeout(job, 60)
+    return () => clearTimeout(id)
+  }
+  const id = requestIdleCallback(job)
+  return () => cancelIdleCallback(id)
+}
 
-  const dpr = Math.min(devicePixelRatio || 1, 2)
-  const w = panel.clientWidth
-  const h = panel.clientHeight
-  canvas.width = w * dpr
-  canvas.height = h * dpr
+type Film = { w: number; h: number; frame: (i: number) => HTMLCanvasElement; giveBack: () => void }
+/** Panels of the same size share one film. */
+const films = new Map<string, { film: Film; users: number }>()
+
+function borrow(w: number, h: number): Film {
+  const key = `${w}x${h}`
+  const shelf = films.get(key) ?? { film: shoot(w, h, () => films.delete(key)), users: 0 }
+  shelf.users++
+  films.set(key, shelf)
+  let mine = true
+  return {
+    ...shelf.film,
+    giveBack: () => {
+      if (mine && --shelf.users === 0) shelf.film.giveBack()
+      mine = false
+    },
+  }
+}
+
+function shoot(w: number, h: number, onEmpty: () => void): Film {
+  // Dots this big do not need every pixel of a phone.
+  const dpr = Math.min(devicePixelRatio || 1, 1.5)
   const css = getComputedStyle(document.documentElement)
   const [pink, blue] = ['--p', '--c'].map((name) => css.getPropertyValue(name))
 
@@ -55,19 +86,22 @@ function print(panel: HTMLElement) {
     }
 
   const FULL = CELL * 0.76
-  const plate = (at: number, dx: number, dy: number, size: number) => {
-    ctx.beginPath()
-    for (const { x, y, wait } of dots) {
-      const r = gsap.utils.clamp(0, 1, (at - wait) / 0.42) * size
-      if (r < 0.4) continue
-      ctx.moveTo(x + dx + r, y + dy)
-      ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
+  const develop = (t: number) => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')!
+    canvas.width = w * dpr
+    canvas.height = h * dpr
+    ctx.scale(dpr, dpr)
+    const plate = (at: number, dx: number, dy: number, size: number) => {
+      for (const { x, y, wait } of dots) {
+        const r = gsap.utils.clamp(0, 1, (at - wait) / 0.42) * size
+        if (r < 0.4) continue
+        // One circle at a time. A single path with all of them takes longer to fill.
+        ctx.beginPath()
+        ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
     }
-    ctx.fill()
-  }
-  const draw = (t: number) => {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.globalCompositeOperation = 'source-over'
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, w, h)
     // The three plates run one after the other.
@@ -79,17 +113,61 @@ function print(panel: HTMLElement) {
     plate(at - 0.22, 3, -2, FULL * 0.62)
     ctx.globalCompositeOperation = 'destination-out'
     plate(at - 0.6, 0, 0, FULL)
+    return canvas
   }
-  draw(0)
+
+  const frames: HTMLCanvasElement[] = []
+  const frame = (i: number) => (frames[i] ??= develop(i / FRAMES))
+  // One per gap. Whatever is not ready when the panel arrives is drawn on the spot.
+  let next = 0
+  let stop = () => {}
+  const drip = () => {
+    if (next === FRAMES) return
+    frame(next++)
+    stop = inGaps(drip)
+  }
+  drip()
+  return {
+    w: w * dpr,
+    h: h * dpr,
+    frame,
+    giveBack: () => {
+      stop()
+      frames.length = 0
+      onEmpty()
+    },
+  }
+}
+
+function print(panel: HTMLElement, film: Film) {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')!
+  canvas.className = 'ink'
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.width = film.w
+  canvas.height = film.h
+  ctx.globalCompositeOperation = 'copy'
+
+  const at = { frame: 0 }
+  let shown = -1
+  const show = () => {
+    const next = Math.min(FRAMES - 1, Math.floor(at.frame))
+    if (next === shown) return
+    shown = next
+    ctx.drawImage(film.frame(next), 0, 0)
+  }
+  show()
   panel.append(canvas)
   panel.classList.remove('blank')
 
-  const state = { t: 0 }
-  return gsap.to(state, {
-    t: 1,
+  return gsap.to(at, {
+    frame: FRAMES,
     duration: 1.15,
     ease: 'power1.in',
-    onUpdate: () => draw(state.t),
-    onComplete: () => canvas.remove(),
+    onUpdate: show,
+    onComplete: () => {
+      canvas.remove()
+      film.giveBack()
+    },
   })
 }
