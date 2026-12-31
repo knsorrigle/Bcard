@@ -1,11 +1,9 @@
 /** Project scene: Malnad Mist. */
 export const Cafe = () => (
   <symbol id="cafe" viewBox="0 0 400 400">
-    <linearGradient id="g1" x2="0" y2="1">
-      <stop stopColor="#FFB45C" />
-      <stop offset=".7" stopColor="#FFE9A8" />
-    </linearGradient>
-    <rect width="400" height="400" fill="url(#g1)" />
+    <rect width="400" height="400" fill="#FF5C8F" />
+    <circle cx="292" cy="92" r="150" fill="#FF7DA3" />
+    <circle cx="292" cy="92" r="92" fill="#FFB3CB" />
     <circle cx="292" cy="92" r="46" fill="#fff" />
     <path d="M0 190Q70 110 140 170T280 140T400 180V400H0Z" fill="#8CCFC0" />
     <path d="M0 212Q90 196 180 214T400 206V240H0Z" fill="#fff" opacity=".65" />

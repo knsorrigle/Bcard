@@ -1,16 +1,17 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { NogFace } from '../art/icons'
 import { canMove } from '../lib/env'
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 
 /** What Nog says when a section takes over the screen. */
 const LINES: Record<string, string> = {
+  top: 'hire me',
   tapes: 'yes, really',
   night: 'that was last night',
   hi: 'poke the letters',
-  crt: 'keep scrolling…',
+  crt: 'go on, type it',
   card: 'it flips',
-  work: 'hover these',
+  work: 'open one',
   make: 'pick one',
   win: "we don't talk about 2nd",
 }
@@ -21,7 +22,7 @@ export function Buddy() {
   const bubble = useRef<HTMLSpanElement>(null)
 
   useGSAP(
-    (_, contextSafe) => {
+    () => {
       if (!canMove()) return
       const ring = root.current!.querySelector('circle')!
       ScrollTrigger.create({
@@ -29,37 +30,57 @@ export function Buddy() {
         end: 'max',
         onUpdate: (s) => ring.setAttribute('stroke-dashoffset', (1 - s.progress).toFixed(4)),
       })
-
-      let current = ''
-      let talk: gsap.core.Timeline | undefined
-      const look = contextSafe!(() => {
-        const middle = innerHeight * 0.55
-        let id = ''
-        for (const key in LINES) {
-          const box = document.getElementById(key)!.getBoundingClientRect()
-          if (box.top < middle && box.bottom > middle) id = key
-        }
-        if (id === current) return
-        current = id
-        talk?.kill()
-        root.current!.classList.toggle('on', !!id)
-        if (!id) return
-        talk = gsap
-          .timeline()
-          .to(bubble.current, { scale: 0, duration: 0.12 })
-          .add(() => void (bubble.current!.textContent = LINES[id]))
-          .to(bubble.current, { scale: 1, duration: 0.5, ease: 'back.out(2.4)', transformOrigin: '100% 50%' })
-          .to(bubble.current, { scale: 0, duration: 0.25, ease: 'back.in(2)' }, '+=2.4')
-      })
-      addEventListener('scroll', look, { passive: true })
-      look()
-      return () => removeEventListener('scroll', look)
     },
     { scope: root },
   )
 
+  // Outside useGSAP, because the button has to work without motion too.
+  useEffect(() => {
+    const button = root.current!
+    const text = bubble.current!
+    const heroButton = document.querySelector('.bar .b')!
+    let current = ''
+    let talk: gsap.core.Timeline | undefined
+
+    const look = () => {
+      const middle = innerHeight * 0.55
+      let id = ''
+      for (const key in LINES) {
+        const box = document.getElementById(key)!.getBoundingClientRect()
+        if (box.top < middle && box.bottom > middle) id = key
+      }
+      // The hero has its own button on wide screens. Two on one screen is begging.
+      if (id === 'top' && heroButton.getBoundingClientRect().bottom > 0) id = ''
+      if (id === current) return
+      current = id
+      talk?.kill()
+      button.classList.toggle('on', !!id)
+      button.classList.toggle('pitch', id === 'top')
+      if (!id) return
+      if (!canMove()) {
+        text.textContent = LINES[id]
+        return
+      }
+      talk = gsap
+        .timeline()
+        .to(text, { scale: 0, duration: 0.12 })
+        .add(() => void (text.textContent = LINES[id]))
+        .to(text, { scale: 1, duration: 0.5, ease: 'back.out(2.4)', transformOrigin: '100% 50%' })
+      // "hire me" stays up. Everything else is a passing remark.
+      if (id !== 'top') talk.to(text, { scale: 0, duration: 0.25, ease: 'back.in(2)' }, '+=2.4')
+    }
+    addEventListener('scroll', look, { passive: true })
+    addEventListener('resize', look)
+    look()
+    return () => {
+      talk?.kill()
+      removeEventListener('scroll', look)
+      removeEventListener('resize', look)
+    }
+  }, [])
+
   return (
-    <a ref={root} id="bud" href="#talk" aria-label="Say hi to Rohith">
+    <a ref={root} id="bud" href="#talk" aria-label="Hire me: go to the form">
       <svg className="pr" viewBox="0 0 100 100" aria-hidden="true">
         <circle
           cx="50"
@@ -74,8 +95,8 @@ export function Buddy() {
         />
       </svg>
       <NogFace />
-      <span ref={bubble} id="bt">
-        hey
+      <span ref={bubble} id="bt" aria-hidden="true">
+        hire me
       </span>
     </a>
   )

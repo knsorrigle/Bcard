@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { Sticker } from '../components/Sticker'
 import { canMove, finePointer } from '../lib/env'
-import { gsap, SplitText, useGSAP } from '../lib/gsap'
+import { gsap, SplitText } from '../lib/gsap'
 import { useSite } from '../lib/site'
+import { useScene } from '../lib/useScene'
 
 /** Letters stretch towards the pointer. Returns the cleanup. */
 function stretchLetters(heading: HTMLElement, chars: Element[]) {
@@ -25,7 +26,7 @@ function stretchLetters(heading: HTMLElement, chars: Element[]) {
     (e) =>
       centres.forEach(([x, y], i) => {
         const d = Math.hypot(e.clientX - x, (e.clientY + scrollY - y) * 1.4)
-        stretch[i](1 + Math.max(0, 1 - d / 230) * 0.55)
+        stretch[i](1 + 0.55 * Math.exp(-((d / 125) ** 2)))
       }),
     on,
   )
@@ -37,7 +38,7 @@ export function Manifesto() {
   const root = useRef<HTMLElement>(null)
   const { fontsReady } = useSite()
 
-  useGSAP(
+  useScene(
     () => {
       if (!canMove() || !fontsReady) return
       const heading = root.current!.querySelector('h2')!
@@ -65,15 +66,18 @@ export function Manifesto() {
         .from('#lasso path', { drawSVG: 0, duration: 1.1, ease: 'power2.inOut' }, 0.5)
         .from('#loud', { scale: 0, rotation: 40, duration: 0.6, ease: 'back.out(3)' }, 1.3)
 
-      const words = new SplitText(body, { type: 'words' }).words
+      // Dimmed words still pass for body text, so nobody has to wait for the scroll to read them.
+      const words = new SplitText(body, { type: 'words', aria: 'none' }).words
+      const reading = { trigger: body, start: 'top 85%', end: 'bottom 55%', scrub: true }
+      gsap.fromTo(words, { opacity: 0.7 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: reading })
       gsap.fromTo(
-        words,
-        { opacity: 0.22 },
+        'mark',
+        { '--ink': 0 },
         {
-          opacity: 1,
-          stagger: 0.1,
-          ease: 'none',
-          scrollTrigger: { trigger: body, start: 'top 85%', end: 'bottom 55%', scrub: true },
+          '--ink': 1,
+          duration: 0.5,
+          ease: 'power2.inOut',
+          scrollTrigger: { trigger: 'mark', start: 'top 62%' },
         },
       )
 
@@ -104,7 +108,7 @@ export function Manifesto() {
       </h2>
       <p>
         I'm Rohith, a third-year computer science student in Bangalore. I design it, build it and put it online. From
-        your first message to launch day you talk to one person, and it's me.
+        your first message to launch day you talk to one person, <mark>and it's me.</mark>
       </p>
       <Sticker art="cur" tilt={-8} size="clamp(80px,9vw,140px)" place={{ left: '8%', bottom: '9%' }} />
       <Sticker art="hey" tilt={9} size="clamp(96px,11vw,170px)" phoneSize="84px" place={{ right: '7%', top: '12%' }} />

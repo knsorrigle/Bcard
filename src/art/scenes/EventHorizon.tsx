@@ -20,7 +20,7 @@ export const EventHorizon = () => (
     <g transform="translate(170 190) rotate(-16)" fill="none">
       <ellipse rx="196" ry="50" stroke="var(--pop)" strokeWidth="26" />
       <ellipse rx="164" ry="38" stroke="#FF2D6F" strokeWidth="16" />
-      <circle r="104" fill="#FF8A3C" />
+      <circle r="104" fill="#FF2D6F" />
       <circle r="97" fill="#fff" />
       <circle r="86" fill="#0B0A12" />
       <path d="M-196 0A196 50 0 0 0 196 0" stroke="#0B0A12" strokeWidth="38" />

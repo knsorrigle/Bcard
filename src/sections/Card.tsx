@@ -4,9 +4,12 @@ import { NogFace } from '../art/icons'
 import { QrCode } from '../art/QrCode'
 import { Sticker } from '../components/Sticker'
 import { canMove, EMAIL, finePointer } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { useSite } from '../lib/site'
+import { play } from '../lib/sound'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
+import { useLanyard } from '../lib/useLanyard'
+import { useScene } from '../lib/useScene'
 
 export function Card() {
   const root = useRef<HTMLElement>(null)
@@ -16,9 +19,10 @@ export function Card() {
   const [turns, setTurns] = useState(0)
   const { copy } = useSite()
   const qrUp = turns % 2 === 1
+  const { Lanyard, hung, onReady, onFail } = useLanyard(root)
 
   useHeadingReveal(heading)
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       const trigger = root.current
@@ -35,7 +39,18 @@ export function Card() {
           scrollTrigger: { trigger, start: 'top 60%', end: 'top -5%', scrub: 0.8 },
         },
       )
-      gsap.fromTo('.b1', { y: -120, rotation: -12 }, { y: 120, rotation: 8, ease: 'none', scrollTrigger: passing })
+      // It bleeds in from the corner once the corner is on screen, so its flat side never shows.
+      gsap.fromTo(
+        '.b1',
+        { scale: 0, rotation: -12 },
+        {
+          scale: 1,
+          rotation: 0,
+          transformOrigin: '20% 20%',
+          ease: 'power1.out',
+          scrollTrigger: { trigger, start: 'top 12%', end: 'top -30%', scrub: 0.4 },
+        },
+      )
       gsap.fromTo('.b2', { y: 160 }, { y: -90, ease: 'none', scrollTrigger: passing })
     },
     { scope: root },
@@ -44,6 +59,7 @@ export function Card() {
   const flip = () => {
     button.current!.classList.remove('mv')
     setTurns(turns + 1)
+    play('flip')
   }
   // The card leans towards the mouse. Straight to the DOM, because this fires on every move.
   const lean = (e: PointerEvent) => {
@@ -61,13 +77,15 @@ export function Card() {
   }
 
   return (
-    <section ref={root} id="card">
+    <section ref={root} id="card" className={hung ? 'hung' : undefined}>
       <Blobs />
+      {Lanyard && <Lanyard slot={button} qrUp={qrUp} onFlip={flip} onReady={onReady} onFail={onFail} />}
       <div className="t">
         <h2 ref={heading} className="stk">
           Take my card
         </h2>
         <p>
+          {hung ? 'Swing it around, get it out of your system. ' : ''}
           Flip it, then point your phone camera at the code. It saves my name, email and portfolio straight to your
           contacts.
         </p>

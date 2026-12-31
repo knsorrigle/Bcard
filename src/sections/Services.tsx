@@ -1,10 +1,11 @@
 import { useRef, type PointerEvent } from 'react'
 import { ArrowIcon } from '../art/icons'
 import { canMove, finePointer } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { scrollToTarget } from '../lib/scroll'
 import { useSite } from '../lib/site'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
+import { useScene } from '../lib/useScene'
 
 const SERVICES = [
   {
@@ -52,7 +53,7 @@ export function Services() {
   const { setNeed } = useSite()
 
   useHeadingReveal(heading)
-  useGSAP(
+  useScene(
     (_, contextSafe) => {
       if (!canMove()) return
       gsap.from('.sv span', {
@@ -72,11 +73,11 @@ export function Services() {
       const tilt = gsap.quickTo(box, 'rotation', { duration: 0.6, ease: 'power3' })
       gsap.set(box, { scale: 0, autoAlpha: 0 })
       let lastX = 0
-      const show = contextSafe!((art: string) => {
+      const show = contextSafe((art: string) => {
         box.querySelector('use')!.setAttribute('href', `#${art}`)
         gsap.to(box, { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2)', overwrite: 'auto' })
       })
-      const hide = contextSafe!(() => {
+      const hide = contextSafe(() => {
         gsap.to(box, { scale: 0, autoAlpha: 0, duration: 0.25, overwrite: 'auto' })
       })
       const listening = new AbortController()

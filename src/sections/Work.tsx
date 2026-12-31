@@ -1,73 +1,41 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { canMove } from '../lib/env'
-import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
+import { printIn } from '../lib/printIn'
 import { scrollToTarget, scrollVelocity } from '../lib/scroll'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
+import { useScene } from '../lib/useScene'
+import { ComicPage, type ComicHandle } from './ComicPage'
+import { PROJECTS, type Project } from './projects'
 
-type Project = { art: string; name: string; text: string; href?: string; link?: string }
+const Arrow = ({ back }: { back?: boolean }) => (
+  <svg viewBox="0 0 40 40" aria-hidden="true" transform={back ? 'scale(-1 1)' : undefined}>
+    <path d="M5 20H33M21 8L33 20L21 32" fill="none" stroke="currentColor" strokeWidth="7" />
+  </svg>
+)
 
-const SITE = 'https://singularity0.vip'
-const PROJECTS: Project[] = [
-  {
-    art: 'cafe',
-    name: 'Malnad Mist',
-    text: 'Landing page for a café. Designed, built and put online for a real client.',
-  },
-  {
-    art: 'hole',
-    name: 'Event Horizon',
-    text: 'My portfolio is a live 3D black hole, and the projects orbit it.',
-    href: SITE,
-    link: 'Fall in ↗',
-  },
-  {
-    art: 'juke',
-    name: 'Earth Jukebox',
-    text: "Turns NASA's Earth data into sound. Won our local NASA Space Apps event.",
-    href: `${SITE}/work/earth-jukebox`,
-  },
-  {
-    art: 'mandi',
-    name: 'Moulya',
-    text: 'Shows farmers live mandi prices and how much of the shop price they actually kept.',
-    href: `${SITE}/work/moulya`,
-  },
-  {
-    art: 'date',
-    name: 'Align',
-    text: 'A dating app where effort counts for more than swiping. Being tested in Bangalore.',
-    href: `${SITE}/work/align`,
-  },
-  {
-    art: 'shade',
-    name: 'MetalShade',
-    text: 'Open-source Mac app that regrades how games look while you play them.',
-    href: `${SITE}/work/metalshade`,
-  },
-]
-
-/** One project. On hover the scene splits into a four-colour print. */
-function Panel({ art, name, text, href, link = 'See the project ↗' }: Project) {
-  const body = (
-    <>
-      <div className="im" aria-hidden="true">
+/** One project. On hover the scene splits into a four-colour print, on click it opens as a comic page. */
+function Panel({ project, onOpen }: { project: Project; onOpen: (project: Project, from: HTMLElement) => void }) {
+  const ref = useRef<HTMLElement>(null)
+  const { art, name, text } = project
+  return (
+    <article ref={ref} className="pn">
+      <div className="im" aria-hidden="true" data-flip-id={art}>
         {['', 'pop', 'pop', 'pop', 'pop'].map((c, i) => (
           <svg key={i} className={c || undefined}>
             <use href={`#${art}`} />
           </svg>
         ))}
       </div>
-      <h3>{name}</h3>
+      <h3>
+        {/* The button covers the whole panel, see .op::after */}
+        <button className="op" aria-haspopup="dialog" onClick={() => onOpen(project, ref.current!)}>
+          {name}
+        </button>
+      </h3>
       <p>{text}</p>
-      {href && <em>{link}</em>}
-    </>
-  )
-  return href ? (
-    <a className="pn" href={href} target="_blank" rel="noopener">
-      {body}
-    </a>
-  ) : (
-    <div className="pn">{body}</div>
+      <em aria-hidden="true">Open it</em>
+    </article>
   )
 }
 
@@ -77,11 +45,17 @@ export function Work() {
   const heading = useRef<HTMLSpanElement>(null)
   const strip = useRef<HTMLDivElement>(null)
   const drive = useRef<gsap.core.Tween>(null)
+  const comic = useRef<ComicHandle>(null)
 
   useHeadingReveal(heading)
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
+      // Panels that are already on screen have been seen, so they stay as they are.
+      const unseen = [...strip.current!.querySelectorAll<HTMLElement>('.im')].filter(
+        (panel) => panel.getBoundingClientRect().top > innerHeight,
+      )
+      const unprint = unseen.map(printIn)
       const mm = gsap.matchMedia()
       mm.add('(min-width:900px) and (min-height:560px)', () => {
         const section = root.current!
@@ -113,8 +87,11 @@ export function Work() {
 
         // Tabbing to a panel scrolls the page to where that panel is on screen.
         const onFocus = (e: FocusEvent) => {
-          const panel = (e.target as Element).closest<HTMLElement>('.pn')
-          if (!panel?.matches(':focus-visible')) return
+          const button = e.target as HTMLElement
+          const panel = button.closest<HTMLElement>('.pn')
+          // Coming back from the comic page also lands here, with the panel already in view.
+          const { left, right } = button.getBoundingClientRect()
+          if (!panel || !button.matches(':focus-visible') || (left > 0 && right < innerWidth)) return
           const { start, end } = tween.scrollTrigger!
           row.parentElement!.scrollLeft = 0
           const at = Math.min(1, (panel.offsetLeft / distance()) * 0.9)
@@ -132,7 +109,10 @@ export function Work() {
           gsap.set([row, ...scenes], { clearProps: 'transform' })
         }
       })
-      return () => mm.revert()
+      return () => {
+        mm.revert()
+        unprint.forEach((stop) => stop())
+      }
     },
     { scope: root },
   )
@@ -164,21 +144,22 @@ export function Work() {
           </h2>
           <div className="bs">
             <button className="b ar" aria-label="Previous project" onClick={() => step(-1)}>
-              ←
+              <Arrow back />
             </button>
             <button className="b ar" aria-label="Next project" onClick={() => step(1)}>
-              →
+              <Arrow />
             </button>
           </div>
         </div>
         <div className="strip">
           <div ref={strip} id="sc" tabIndex={0} role="region" aria-label="Projects" onKeyDown={onKeyDown}>
             {PROJECTS.map((p) => (
-              <Panel key={p.name} {...p} />
+              <Panel key={p.name} project={p} onOpen={(project, from) => comic.current!.open(project, from)} />
             ))}
           </div>
         </div>
       </div>
+      <ComicPage ref={comic} />
     </section>
   )
 }

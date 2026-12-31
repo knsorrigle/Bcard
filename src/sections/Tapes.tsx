@@ -2,11 +2,12 @@ import { useRef } from 'react'
 import { NogFace } from '../art/icons'
 import { Marquee } from '../components/Marquee'
 import { canMove } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
+import { useScene } from '../lib/useScene'
 
 export function Tapes() {
   const root = useRef<HTMLElement>(null)
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       const scrollTrigger = { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true }

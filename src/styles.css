@@ -1,3 +1,20 @@
+/* fonts: Latin only, SIL Open Font License */
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url(./fonts/dela-gothic-one.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  src: url(./fonts/onest.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sedgwick Ave Display';
+  src: url(./fonts/sedgwick-ave-display.woff2) format('woff2');
+  font-display: swap;
+}
 :root {
   --lead: #b9a0ff; /* the floods: hero, headline, footer */
   --pop: #b8ff1f; /* the accent on ink */
@@ -240,15 +257,45 @@ svg {
 .st:active {
   cursor: grabbing;
 }
+.st > div {
+  position: relative;
+}
 .st svg {
+  display: block;
   width: 100%;
   height: auto;
   pointer-events: none;
+}
+/* the back of the lifted corner: its ink line, its shaded side, the paper */
+.st .fold {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  filter: brightness(0);
+}
+.st .sh {
+  filter: brightness(0) invert(0.72);
+}
+.st .pa {
+  filter: brightness(0) invert(1) drop-shadow(2px 0 0 #0b0a12) drop-shadow(-2px 0 0 #0b0a12)
+    drop-shadow(0 2px 0 #0b0a12) drop-shadow(0 -2px 0 #0b0a12);
 }
 .st svg * {
   pointer-events: visiblePainted;
 }
 @media (max-width: 760px) {
+  #biz {
+    padding: 10px;
+    width: min(100%, 330px);
+  }
+  #biz label {
+    width: 100%;
+    text-align: center;
+  }
+  #biz input {
+    flex: 1;
+    width: 0;
+  }
   .st {
     --sz: calc(var(--szm, 86px)) !important;
     width: var(--szm, 86px);
@@ -388,23 +435,28 @@ svg {
 .tape span {
   padding-inline: 0.7em;
 }
-#pz {
+.tbs {
   position: absolute;
   right: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: 44px;
-  box-sizing: content-box;
-  height: 100%;
-  border: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  padding-right: calc(var(--g) - 8px);
   background: var(--lead);
-  padding: 0 calc(var(--g) - 8px) 0 0;
+}
+.tb {
+  width: 44px;
+  /* taller than the tape, so a thumb can hit it */
+  margin-block: -4px;
+  border: 0;
+  background: none;
+  padding: 0;
   display: grid;
   place-items: center;
   cursor: pointer;
   color: inherit;
 }
-#pz b {
+.tb b {
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -412,8 +464,11 @@ svg {
   display: grid;
   place-items: center;
 }
-#pz svg {
+.tb svg {
   width: 12px;
+}
+#sd svg {
+  width: 16px;
 }
 .hs {
   padding: 1.1vw var(--g) 0;
@@ -488,6 +543,10 @@ svg {
   .bar .b {
     display: none;
   }
+  /* clear of the menu button */
+  .me {
+    margin-right: 66px;
+  }
   .hs > .w {
     display: none;
   }
@@ -496,15 +555,56 @@ svg {
     width: 100%;
   }
   .hero-n {
-    width: 128cqw;
-    top: 84cqw;
+    width: 124cqw;
+    top: 80cqw;
   }
+  /* The words sit on the explosion here, so they get comic caption boxes to stand on. */
   .say {
-    padding: 66cqw 0 9cqw;
-    font-size: 23px;
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding: 47cqw 0 30px;
+    font-size: clamp(15px, 4.5vw, 25px);
+    position: relative;
   }
-  .say > div {
-    width: 50%;
+  .say > div:last-child {
+    text-align: left;
+    margin: -6px 0 0 7cqw;
+  }
+  .say br {
+    display: none;
+  }
+  .say p,
+  .say small {
+    width: max-content;
+    border: 4px solid var(--k);
+    border-radius: 8px;
+    background: var(--w);
+  }
+  .say p {
+    padding: 11px 13px 12px;
+    box-shadow: 6px 6px 0 var(--k);
+    rotate: -3deg;
+  }
+  .say > div:last-child p {
+    background: var(--p);
+    rotate: 2deg;
+  }
+  .say small {
+    position: absolute;
+    left: 0;
+    bottom: 30px;
+    margin: 0;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .ic {
+    justify-content: flex-start;
+    margin: 20px 0 62px -7cqw;
+  }
+  .ic a {
+    background: var(--w);
+    border: 4px solid var(--k);
   }
   #top {
     background: var(--lead);
@@ -512,6 +612,19 @@ svg {
   #top::after {
     display: none;
   }
+}
+.burp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  font-size: clamp(44px, 7vw, 110px);
+  line-height: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+#top.gone {
+  pointer-events: none;
 }
 /* crossing tapes */
 #tapes {
@@ -621,27 +734,99 @@ html:not(.mo) #planet {
   margin: clamp(50px, 7vw, 100px) auto 0;
   text-wrap: pretty;
 }
+/* the marker pen, drawn left to right */
+#hi mark {
+  position: relative;
+  z-index: 0;
+  color: inherit;
+  background: none;
+  white-space: nowrap;
+}
+#hi mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.05em -0.28em -0.02em;
+  background: var(--pop);
+  border-radius: 0.5em 0.2em 0.6em 0.15em;
+  rotate: -1.2deg;
+  scale: var(--ink, 1) 1;
+  transform-origin: 0 50%;
+}
+/* With motion, the next section slides in under cover of the flood, so nobody scrolls through a blank colour. */
+.mo #hi {
+  margin-top: -80svh;
+  z-index: 2;
+}
+.mo #card {
+  margin-top: -58svh;
+  z-index: 2;
+}
 /* the CRT */
 #crt .stage {
   background: #c4c6d2;
   display: grid;
   place-items: center;
 }
-#crt h2 {
+#crt .tt {
   position: absolute;
   z-index: 4;
-  top: clamp(74px, 9svh, 100px);
+  top: clamp(20px, 5.5svh, 100px);
   left: var(--g);
   right: var(--g);
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.6svh, 18px);
+  pointer-events: none;
+}
+#crt h2 {
+  grid-area: 1/1;
   text-align: center;
   font-size: clamp(25px, 4.6vw, 70px);
+}
+/* a form as boring as the website it is about to destroy */
+#biz {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 14px;
+  background: #dcd3bc;
+  border: 4px solid var(--k);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--k);
+}
+#biz label {
+  font: 700 17px/1.2 var(--t);
+}
+#biz input {
+  font:
+    400 19px/1.2 'Times New Roman',
+    Times,
+    serif;
+  width: 11.5em;
+  height: 44px;
+  padding: 0 10px;
+  color: #000;
+  background: #fff;
+  border: 2px inset #8c836b;
+  border-radius: 0;
+}
+#biz input::placeholder {
+  color: #5c5c5c;
+}
+#biz .b {
+  min-height: 44px;
+  background: var(--p);
 }
 #crt h2 + h2 {
   color: var(--w);
   -webkit-text-stroke: 0.2em var(--k);
   paint-order: stroke fill;
 }
-html:not(.mo) :is(#t1, #before) {
+html:not(.mo) :is(#t1, #before, #biz .b) {
   display: none;
 }
 html:not(.mo) #after {
@@ -679,12 +864,22 @@ html:not(.mo) #bg2 {
 #mon {
   position: relative;
   z-index: 2;
-  width: min(94vw, 96svh);
-  margin-top: 13svh;
+  width: min(94vw, 92svh);
+  margin-top: 17svh;
 }
 #mon svg {
   width: 100%;
   height: auto;
+}
+@media (max-width: 760px) {
+  #mon {
+    width: 102vw;
+    margin-top: 6svh;
+  }
+  /* clear of the menu button */
+  #crt h2 {
+    padding-inline: 56px;
+  }
 }
 .mo #after {
   visibility: hidden;
@@ -742,6 +937,48 @@ html:not(.mo) #bg2 {
   max-width: 34ch;
   margin: 26px 0;
   background: var(--card);
+}
+/* the card on a strap: same place and size as the CSS card, which steps aside once this one is ready */
+.hang {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+}
+.hang canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.hang .nail {
+  position: absolute;
+  top: 54px;
+  right: calc(var(--g) + (100% - 2 * var(--g) - clamp(30px, 5vw, 80px)) * 0.26744);
+  translate: 50%;
+  width: 62px;
+  pointer-events: none;
+}
+.hung .hang {
+  visibility: visible;
+}
+.hung #flip {
+  visibility: hidden;
+}
+#card.hung > .c {
+  pointer-events: none;
+}
+#card.hung .t p {
+  background: none;
+}
+/* room for the strap */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .mo #card {
+    padding-bottom: clamp(90px, 9vw, 150px);
+  }
+  .mo #card > .c {
+    padding-top: clamp(110px, 22svh, 210px);
+  }
 }
 #flip {
   all: unset;
@@ -842,6 +1079,11 @@ html:not(.mo) #bg2 {
   #card {
     grid-template-columns: minmax(0, 1fr);
   }
+  #card .st {
+    left: 70% !important;
+    top: auto !important;
+    bottom: 16%;
+  }
   #card .c {
     order: -1;
     padding: 6px 14px 6px 4px;
@@ -884,7 +1126,9 @@ html:not(.mo) #bg2 {
   gap: 26px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 0 calc(3vw + var(--g));
+  /* the row clips, so leave room for focus rings */
+  margin-block: -14px;
+  padding: 14px calc(3vw + var(--g));
   scroll-padding-inline: calc(3vw + var(--g));
   scrollbar-width: none;
 }
@@ -902,8 +1146,7 @@ html:not(.mo) #bg2 {
   width: clamp(262px, 31vw, 460px);
   scroll-snap-align: start;
   color: var(--w);
-  text-decoration: none;
-  display: block;
+  position: relative;
 }
 .im {
   position: relative;
@@ -915,6 +1158,19 @@ html:not(.mo) #bg2 {
   transition: outline-color 0.2s;
   background: var(--k);
 }
+.im.blank::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.im > .ink {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .im > svg {
   position: absolute;
   inset: 0;
@@ -925,7 +1181,21 @@ html:not(.mo) #bg2 {
 .im .pop {
   display: none;
 }
-a.pn:focus-visible {
+.op {
+  all: unset;
+  cursor: pointer;
+}
+.op::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.op:focus-visible {
+  outline: 0;
+}
+.op:focus-visible::after {
+  outline: 4px solid var(--p);
   outline-offset: 8px;
 }
 @media (hover: hover) {
@@ -979,7 +1249,9 @@ a.pn:focus-visible {
   width: 54px;
   padding: 0;
   justify-content: center;
-  font-size: 22px;
+}
+.ar svg {
+  width: 24px;
 }
 .hz #work .stage {
   height: var(--vh);
@@ -1000,6 +1272,222 @@ a.pn:focus-visible {
 }
 .hz .pn {
   width: min(33vw, 46svh);
+}
+/* a project as a full-screen comic page */
+#cm {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--w);
+  color: var(--k);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#cm::backdrop {
+  background: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+#cx {
+  position: fixed;
+  z-index: 3;
+  right: var(--g);
+  top: 12px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  padding: 0;
+  justify-content: center;
+  font-size: 20px;
+  background: var(--p);
+}
+.pg {
+  --gut: clamp(12px, 1.3vw, 20px);
+  display: grid;
+  gap: var(--gut);
+  padding: var(--gut);
+  min-height: 100%;
+}
+.cp {
+  position: relative;
+  border: 5px solid var(--k);
+  border-radius: 18px;
+  padding: clamp(18px, 2vw, 32px);
+  overflow: hidden;
+}
+.ca {
+  padding: 0;
+  aspect-ratio: 1;
+  z-index: 1;
+  background: var(--k);
+}
+.ca svg {
+  width: 100%;
+  height: 100%;
+}
+.ct {
+  background: var(--h);
+  display: grid;
+  align-content: center;
+  overflow: visible;
+  z-index: 2;
+}
+.ct h2 {
+  font-size: clamp(34px, 4.3vw, 70px);
+}
+.ct .spray {
+  position: absolute;
+  right: 3%;
+  top: -0.62em;
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: 1;
+  rotate: -7deg;
+  color: var(--w);
+  -webkit-text-stroke: 0.2em var(--k);
+  paint-order: stroke fill;
+}
+.cp h3 {
+  width: max-content;
+  background: var(--k);
+  color: var(--w);
+  font-size: 15px;
+  padding: 9px 13px;
+  border-radius: 6px;
+  rotate: -2deg;
+  margin-bottom: 0.9em;
+}
+.cp > p {
+  font: 700 clamp(20px, 2.15vw, 33px)/1.28 var(--t);
+  max-width: 27em;
+  text-wrap: pretty;
+}
+.c2 {
+  background: var(--lead);
+}
+/* a corner of halftone, like cheap print */
+.c1::after,
+.c2::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  height: 70%;
+  background: radial-gradient(var(--k) 30%, transparent 32%) 0 0/13px 13px;
+  mask: linear-gradient(-45deg, #000 -10%, transparent 48%);
+  opacity: 0.32;
+  pointer-events: none;
+}
+.c1 > *,
+.c2 > * {
+  position: relative;
+  z-index: 1;
+}
+.cz {
+  background: var(--k);
+  color: var(--w);
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px 24px;
+  align-items: center;
+}
+.cz > p {
+  font-size: clamp(18px, 1.6vw, 24px);
+  max-width: 24em;
+}
+.cz .b {
+  border-color: var(--w);
+  box-shadow: 5px 5px 0 var(--w);
+}
+.cz .b:hover {
+  box-shadow: 8px 8px 0 var(--w);
+}
+.cz .b:active {
+  box-shadow: none;
+}
+.cz .b svg {
+  width: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
+}
+.cz .b:not(.pk) {
+  background: var(--cta);
+}
+.cz .b:hover {
+  background: var(--lead);
+}
+.cz .nn {
+  grid-area: 1/2/3;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.cz .nn svg {
+  width: clamp(76px, 8vw, 124px);
+}
+.say2 {
+  position: relative;
+  background: var(--w);
+  color: var(--k);
+  border-radius: 12px;
+  padding: 9px 14px;
+  font: 800 16px/1.2 var(--t);
+  transform-origin: 50% 100%;
+}
+.say2::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  translate: -50% 0;
+  border: 8px solid transparent;
+  border-top-color: var(--w);
+}
+@media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+  .pg {
+    height: 100%;
+    min-height: 620px;
+    grid-template-columns: min(44vw, 100dvh - 250px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+  }
+  .ca {
+    grid-area: 1 / 1 / 4;
+    align-self: start;
+  }
+  .ct {
+    grid-area: 1 / 1 / 4;
+    margin-top: calc(min(44vw, 100dvh - 250px) + var(--gut));
+  }
+  .c1 {
+    padding-right: 90px;
+  }
+  :is(.c1, .c2, .cz) {
+    grid-column: 2;
+  }
+}
+@media (max-width: 899px), (max-aspect-ratio: 11/10) {
+  .pg {
+    align-content: start;
+  }
+  .ct {
+    margin-top: calc(-34px - var(--gut));
+    width: calc(100% - 22px);
+  }
+}
+@media (max-width: 560px) {
+  .cz {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cz .nn {
+    grid-area: auto;
+    justify-self: end;
+  }
 }
 /* services */
 #make {
@@ -1114,6 +1602,7 @@ a.pn:focus-visible {
   background: var(--p);
   padding: clamp(70px, 8vw, 130px) var(--g) 0;
   position: relative;
+  isolation: isolate;
   overflow: clip;
 }
 #win h2 {
@@ -1126,7 +1615,7 @@ a.pn:focus-visible {
   gap: clamp(12px, 2vw, 26px);
   align-items: end;
 }
-.wn div {
+.wn > div {
   background: var(--k);
   color: var(--w);
   border-radius: 18px 18px 0 0;
@@ -1145,11 +1634,29 @@ a.pn:focus-visible {
   text-transform: uppercase;
   margin: 14px 0 8px;
 }
-.wn > div > svg {
+.nc {
   position: absolute;
-  width: 46%;
-  right: 8%;
-  bottom: calc(100% - 9px);
+  width: 52%;
+  right: 6%;
+  bottom: calc(100% - 4px);
+}
+.nc svg {
+  width: 100%;
+}
+.nc .cs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inset(-60% -60% 0);
+}
+/* the ledge hides whatever has not been climbed yet */
+.nc .cb {
+  overflow: hidden;
+}
+.nc .ch {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
 }
 @media (max-width: 700px) {
   #win {
@@ -1158,23 +1665,25 @@ a.pn:focus-visible {
   .wn {
     grid-template-columns: minmax(0, 1fr);
   }
-  .wn div {
+  .wn > div {
     min-height: 0;
     border-radius: 18px;
+  }
+  /* headroom for Nog, who stands on the last card */
+  .wn > div:last-child {
+    margin-top: 150px;
   }
   .wn strong {
     font-size: 17px;
   }
-  .wn > div > svg {
-    width: 120px;
-    right: 14px;
-    bottom: auto;
-    top: 18px;
+  .nc {
+    width: 122px;
+    right: 18px;
   }
 }
 /* say hi: grid paper + balloon letters */
 #talk {
-  background: #fffdf2 linear-gradient(#0b0a1214 2px, transparent 2px) 0 0/48px 48px;
+  background: #f4f0ff linear-gradient(#0b0a1214 2px, transparent 2px) 0 0/48px 48px;
   position: relative;
   padding: clamp(60px, 8vw, 120px) var(--g) clamp(80px, 10vw, 160px);
   overflow: clip;
@@ -1186,7 +1695,7 @@ a.pn:focus-visible {
   background: linear-gradient(90deg, #0b0a1214 2px, transparent 2px) 0 0/48px 48px;
   pointer-events: none;
 }
-#talk > * {
+#talk > :not(.st) {
   position: relative;
 }
 #say {
@@ -1194,7 +1703,11 @@ a.pn:focus-visible {
   margin: 0 auto clamp(26px, 4vw, 60px);
 }
 #say .bl {
-  cursor: pointer;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#say .bl:active {
+  cursor: grabbing;
 }
 #wig {
   position: absolute !important;
@@ -1273,6 +1786,30 @@ footer {
 }
 #glow .wd {
   width: 100%;
+}
+.mo #glow {
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sgn {
+  position: absolute;
+  right: var(--g);
+  top: clamp(14px, 2.4vw, 40px);
+  font-size: clamp(22px, 2.4vw, 38px);
+  line-height: 1;
+  rotate: -3deg;
+}
+html:not(.mo) .sgn {
+  display: none;
 }
 #sig {
   position: absolute;
@@ -1359,8 +1896,8 @@ footer .tape {
     max-width: 56%;
   }
   .end .b {
-    font-size: 14px;
-    padding-inline: 14px;
+    font-size: clamp(11.5px, 3.3vw, 14px);
+    padding-inline: 11px;
   }
   .nw {
     width: 42vw;
@@ -1531,8 +2068,26 @@ footer .tape {
   #bud > svg {
     width: 50px;
   }
+  /* On phones Nog only speaks where it pays: "hire me", over the hero. */
   #bud span {
     display: none;
+  }
+  #bud.pitch span {
+    display: block;
+    right: -6px;
+    top: auto;
+    bottom: calc(100% + 20px);
+    translate: none;
+    transform-origin: 80% 100% !important;
+    background: var(--cta);
+    font: 400 15px/1.2 var(--d);
+    text-transform: uppercase;
+  }
+  #bud.pitch span::after {
+    left: 58%;
+    top: 100%;
+    translate: 0 -1px;
+    border-color: var(--k) transparent transparent;
   }
 }
 .spark {

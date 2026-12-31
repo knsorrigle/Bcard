@@ -2,8 +2,10 @@ import { useRef } from 'react'
 import { SignaturePaths } from '../art/Signature'
 import { Marquee } from '../components/Marquee'
 import { canMove, EMAIL, finePointer } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
+import { signTrail } from '../lib/signTrail'
 import { useSite } from '../lib/site'
+import { useScene } from '../lib/useScene'
 
 const LETTERS = [
   ['R', 0],
@@ -18,7 +20,7 @@ export function Footer() {
   const root = useRef<HTMLElement>(null)
   const { copy } = useSite()
 
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       const glow = root.current!.querySelector<HTMLElement>('#glow')!
@@ -51,7 +53,8 @@ export function Footer() {
         scrollTrigger: { trigger: '.end', start: 'top 70%' },
       })
 
-      if (!finePointer()) return
+      const stopSigning = signTrail(glow, glow.querySelector('#sig')!, glow.querySelector('#trail')!)
+      if (!finePointer()) return stopSigning
       // The red light inside the name follows the mouse.
       const light = root.current!.querySelector('#gl')!
       const at = { x: 600, y: 190 }
@@ -67,7 +70,10 @@ export function Footer() {
         y(((e.clientY - b.top) / b.height) * 340)
       }
       glow.addEventListener('pointermove', onMove)
-      return () => glow.removeEventListener('pointermove', onMove)
+      return () => {
+        stopSigning()
+        glow.removeEventListener('pointermove', onMove)
+      }
     },
     { scope: root },
   )
@@ -107,6 +113,10 @@ export function Footer() {
         >
           <SignaturePaths />
         </svg>
+        <svg id="trail" aria-hidden="true" fill="#fff" stroke="#fff" strokeWidth="16" strokeLinejoin="round" />
+        <span className="spray sgn" aria-hidden="true">
+          hold and drag. sign it.
+        </span>
       </div>
       <div className="end">
         <svg id="wave" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">

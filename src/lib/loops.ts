@@ -6,18 +6,31 @@ import { scrollVelocity } from './scroll'
  * CSS animations (through --run), the tapes, and any GSAP loop passed to addLoop.
  */
 let running = true
-const loops = new Set<gsap.core.Animation>()
+/** For loops that draw their own frames. */
+export const isRunning = () => running
+/** Each loop, and whether the thing it moves is on screen. */
+const loops = new Map<gsap.core.Animation, boolean>()
+const apply = (onScreen: boolean, loop: gsap.core.Animation) => void loop.paused(!(running && onScreen))
 
 export function setRunning(next: boolean) {
   running = next
   document.documentElement.style.setProperty('--run', next ? 'running' : 'paused')
-  loops.forEach((l) => l.paused(!next))
+  loops.forEach(apply)
 }
 
-export function addLoop(loop: gsap.core.Animation) {
-  loops.add(loop)
-  loop.paused(!running)
-  return () => void loops.delete(loop)
+/** Pass the element it lives in, and the loop also rests while that is off screen. */
+export function addLoop(loop: gsap.core.Animation, home: Element) {
+  const watch = new IntersectionObserver(([entry]) => {
+    loops.set(loop, entry.isIntersecting)
+    apply(entry.isIntersecting, loop)
+  })
+  loops.set(loop, false)
+  loop.pause()
+  watch.observe(home)
+  return () => {
+    watch.disconnect()
+    loops.delete(loop)
+  }
 }
 
 type Tape = { el: HTMLElement; speed: number; x: number; width: number }

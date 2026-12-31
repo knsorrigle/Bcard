@@ -7,6 +7,9 @@ type Site = {
   /** What the visitor needs. Picked in the services list or in the form. */
   need: string
   setNeed: (need: string) => void
+  /** Typed into the old computer. Shows up on both websites there, and in the form. */
+  business: string
+  setBusiness: (name: string) => void
   /** Text can only be split into letters once the real fonts are in. */
   fontsReady: boolean
 }
@@ -22,6 +25,7 @@ export function useSite() {
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState({ text: '', on: false })
   const [need, setNeed] = useState('a brand site')
+  const [business, setBusiness] = useState('')
   const [fontsReady, setFontsReady] = useState(false)
   const timer = useRef(0)
 
@@ -52,7 +56,10 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     [toast],
   )
 
-  const site = useMemo(() => ({ toast, copy, need, setNeed, fontsReady }), [toast, copy, need, fontsReady])
+  const site = useMemo(
+    () => ({ toast, copy, need, setNeed, business, setBusiness, fontsReady }),
+    [toast, copy, need, business, fontsReady],
+  )
 
   return (
     <SiteContext value={site}>

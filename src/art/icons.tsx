@@ -18,6 +18,11 @@ export const ArrowIcon = () => (
     <path d="M10 42L42 10M16 10H42V36" />
   </svg>
 )
+export const CrossIcon = () => (
+  <svg viewBox="0 0 40 40" width="22" aria-hidden="true">
+    <path d="M7 7L33 33M33 7L7 33" stroke="currentColor" strokeWidth="8" />
+  </svg>
+)
 /** Nog's head on its own, sized by CSS. */
 export const NogFace = ({ className, viewBox = '-125 -92 250 184' }: { className?: string; viewBox?: string }) => (
   <svg className={className} viewBox={viewBox} aria-hidden="true">
