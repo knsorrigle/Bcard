@@ -3,8 +3,9 @@ import { BalloonLetters } from '../art/BalloonLetters'
 import { Sticker } from '../components/Sticker'
 import { inflate } from '../lib/balloons'
 import { canMove, EMAIL } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { useSite } from '../lib/site'
+import { useScene } from '../lib/useScene'
 
 const JUST_ME = 'nowhere, just me'
 const WHO = ['a business', 'a startup', 'a college or club', 'a non-profit', JUST_ME]
@@ -54,7 +55,7 @@ export function Talk() {
     copyMessage()
   }
 
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       gsap.from('.bl', {

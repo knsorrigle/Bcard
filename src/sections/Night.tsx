@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import { NightSky } from '../art/NightSky'
 import { canMove, isTall } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { addLoop } from '../lib/loops'
+import { useScene } from '../lib/useScene'
 
 const BUBBLES = [
   { line: 'one more pixel…', time: "it's 2:38 am" },
@@ -15,7 +16,7 @@ export function Night() {
   const root = useRef<HTMLElement>(null)
   const [bubble, setBubble] = useState(0)
 
-  useGSAP(
+  useScene(
     (_, contextSafe) => {
       const tall = isTall()
       if (tall) {
@@ -26,7 +27,7 @@ export function Night() {
       const lift = tall ? -70 : 0
       const all = gsap.utils.toArray
       let current = 0
-      const speak = contextSafe!((next: number) => {
+      const speak = contextSafe((next: number) => {
         if (next === current) return
         current = next
         setBubble(next)

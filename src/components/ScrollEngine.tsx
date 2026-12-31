@@ -4,6 +4,7 @@ import { ScrollTrigger, useGSAP } from '../lib/gsap'
 import { measureTapes, startTapes } from '../lib/loops'
 import { scrollToTarget, startLenis } from '../lib/scroll'
 import { useSite } from '../lib/site'
+import { later } from '../lib/useScene'
 
 /** Smooth scroll, tapes and in-page links. First in the tree, so it runs before any section's triggers. */
 export function ScrollEngine() {
@@ -38,10 +39,14 @@ export function ScrollRefresh() {
         measureTapes()
         ScrollTrigger.refresh()
       }
-      if (fontsReady) refresh()
-      if (document.readyState === 'complete') return
-      addEventListener('load', refresh)
-      return () => removeEventListener('load', refresh)
+      // Behind every scene that is still waiting its turn.
+      const cancel = later(refresh)
+      const onLoad = () => void later(refresh)
+      addEventListener('load', onLoad)
+      return () => {
+        cancel()
+        removeEventListener('load', onLoad)
+      }
     },
     { dependencies: [fontsReady] },
   )

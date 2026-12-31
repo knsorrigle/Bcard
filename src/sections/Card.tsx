@@ -4,11 +4,12 @@ import { NogFace } from '../art/icons'
 import { QrCode } from '../art/QrCode'
 import { Sticker } from '../components/Sticker'
 import { canMove, EMAIL, finePointer } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { useSite } from '../lib/site'
 import { play } from '../lib/sound'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
 import { useLanyard } from '../lib/useLanyard'
+import { useScene } from '../lib/useScene'
 
 export function Card() {
   const root = useRef<HTMLElement>(null)
@@ -21,7 +22,7 @@ export function Card() {
   const { Lanyard, hung, onReady, onFail } = useLanyard(root)
 
   useHeadingReveal(heading)
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       const trigger = root.current

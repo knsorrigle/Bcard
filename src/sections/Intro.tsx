@@ -55,14 +55,16 @@ export function Intro({ onLeave }: { onLeave: () => void }) {
         .from(box, { scale: 0.86, duration: 1.5, ease: 'power2.out' }, 0)
 
       const hole = { r: 160 }
-      const aim = () => {
+      let centre = ''
+      const find = () => {
         const o = [...document.querySelectorAll('#top .oh')].find((e) => e.getClientRects().length)
         const b = o?.getBoundingClientRect()
-        const x = b ? b.left + b.width / 2 : innerWidth / 3
-        const y = b ? b.top + b.height / 2 : innerHeight / 3
-        root.current!.style.clipPath = `circle(${hole.r}vmax at ${x}px ${y}px)`
+        centre = b ? `${b.left + b.width / 2}px ${b.top + b.height / 2}px` : '33% 33%'
       }
-      intro.to(hole, { r: 0, duration: 0.6, ease: 'power3.in', onUpdate: aim }, 1.55).add(onLeave, 1.72)
+      const drain = () => void (root.current!.style.clipPath = `circle(${hole.r}vmax at ${centre})`)
+      intro
+        .to(hole, { r: 0, duration: 0.6, ease: 'power3.in', onStart: find, onUpdate: drain }, 1.55)
+        .add(onLeave, 1.72)
       if (skipsIntro()) intro.progress(1)
     },
     { scope: root },

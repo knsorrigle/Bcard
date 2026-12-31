@@ -1,8 +1,10 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { canMove } from '../lib/env'
-import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
+import { printIn } from '../lib/printIn'
 import { scrollToTarget, scrollVelocity } from '../lib/scroll'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
+import { useScene } from '../lib/useScene'
 import { ComicPage, type ComicHandle } from './ComicPage'
 import { PROJECTS, type Project } from './projects'
 
@@ -40,9 +42,14 @@ export function Work() {
   const comic = useRef<ComicHandle>(null)
 
   useHeadingReveal(heading)
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
+      // Panels that are already on screen have been seen, so they stay as they are.
+      const unseen = [...strip.current!.querySelectorAll<HTMLElement>('.im')].filter(
+        (panel) => panel.getBoundingClientRect().top > innerHeight,
+      )
+      const unprint = unseen.map(printIn)
       const mm = gsap.matchMedia()
       mm.add('(min-width:900px) and (min-height:560px)', () => {
         const section = root.current!
@@ -96,7 +103,10 @@ export function Work() {
           gsap.set([row, ...scenes], { clearProps: 'transform' })
         }
       })
-      return () => mm.revert()
+      return () => {
+        mm.revert()
+        unprint.forEach((stop) => stop())
+      }
     },
     { scope: root },
   )

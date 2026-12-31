@@ -1,16 +1,17 @@
 import { useRef } from 'react'
 import { NogClimber } from '../art/NogClimber'
 import { canMove } from '../lib/env'
-import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 import { play } from '../lib/sound'
 import { useHeadingReveal } from '../lib/useHeadingReveal'
+import { useScene } from '../lib/useScene'
 
 export function Podium() {
   const root = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
   useHeadingReveal(heading)
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       gsap

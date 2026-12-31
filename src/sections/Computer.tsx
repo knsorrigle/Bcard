@@ -3,10 +3,11 @@ import { explosion } from '../art/generated'
 import { OldComputer } from '../art/OldComputer'
 import { Shards } from '../components/Shards'
 import { canMove } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { scrollToTarget } from '../lib/scroll'
 import { useSite } from '../lib/site'
 import { play } from '../lib/sound'
+import { useScene } from '../lib/useScene'
 
 /** Where in the scroll the boring website gives up. */
 const BANG = 0.28
@@ -16,7 +17,7 @@ export function Computer() {
   const root = useRef<HTMLElement>(null)
   const { business, setBusiness } = useSite()
 
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       const section = root.current!

@@ -2,9 +2,10 @@ import { useRef } from 'react'
 import { SignaturePaths } from '../art/Signature'
 import { Marquee } from '../components/Marquee'
 import { canMove, EMAIL, finePointer } from '../lib/env'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 import { signTrail } from '../lib/signTrail'
 import { useSite } from '../lib/site'
+import { useScene } from '../lib/useScene'
 
 const LETTERS = [
   ['R', 0],
@@ -19,7 +20,7 @@ export function Footer() {
   const root = useRef<HTMLElement>(null)
   const { copy } = useSite()
 
-  useGSAP(
+  useScene(
     () => {
       if (!canMove()) return
       const glow = root.current!.querySelector<HTMLElement>('#glow')!

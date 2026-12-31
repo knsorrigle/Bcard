@@ -28,10 +28,12 @@ const half = (nx: number, ny: number, d: number, side: 1 | -1) => {
  */
 export function peel(sticker: HTMLElement, corner = 45) {
   const [front, ...flap] = sticker.querySelectorAll<SVGElement>('svg')
-  const box = front.querySelector('use')!.getBBox()
+  let box: DOMRect | undefined
   const state = { depth: 0, angle: (corner * Math.PI) / 180 }
 
   const draw = () => {
+    // Measured on the first peel, not on load.
+    box ??= front.querySelector('use')!.getBBox()
     const depth = Math.max(0, state.depth)
     const nx = Math.cos(state.angle)
     const ny = Math.sin(state.angle)
@@ -73,7 +75,6 @@ export function peel(sticker: HTMLElement, corner = 45) {
   sticker.addEventListener('pointerenter', (e) => void (mouse(e) && to(HOVER, 0.5, 'back.out(2.2)')), on)
   sticker.addEventListener('pointermove', (e) => void (mouse(e) && turn(e, 0.3)), on)
   sticker.addEventListener('pointerleave', (e) => void (mouse(e) && to(REST, 0.7, 'elastic.out(1,.4)')), on)
-  draw()
 
   return {
     grab(e: PointerEvent) {

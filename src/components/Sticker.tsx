@@ -1,8 +1,9 @@
 import { useRef, type CSSProperties } from 'react'
 import { canMove } from '../lib/env'
-import { Draggable, gsap, useGSAP } from '../lib/gsap'
+import { Draggable, gsap } from '../lib/gsap'
 import { peel } from '../lib/peel'
 import { play } from '../lib/sound'
+import { useScene } from '../lib/useScene'
 
 type Props = {
   /** Id of a drawing in art/stickers. */
@@ -19,7 +20,7 @@ type Props = {
 /** A sticker you can peel, grab and throw. */
 export function Sticker({ art, tilt, size, phoneSize, place, enters = true }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  useGSAP((_, contextSafe) => {
+  useScene((_, contextSafe) => {
     if (!canMove()) return
     const sticker = ref.current!
     const inner = sticker.firstElementChild
@@ -35,7 +36,7 @@ export function Sticker({ art, tilt, size, phoneSize, place, enters = true }: Pr
       })
     else corner.stick()
     // It stays peeled until it lands, wherever that is.
-    const land = contextSafe!(() => {
+    const land = contextSafe(() => {
       corner.stick()
       play('pop')
     })
@@ -43,12 +44,12 @@ export function Sticker({ art, tilt, size, phoneSize, place, enters = true }: Pr
       type: 'x,y',
       inertia: true,
       zIndexBoost: false,
-      onPress: contextSafe!((e: PointerEvent) => {
+      onPress: contextSafe((e: PointerEvent) => {
         corner.grab(e)
         play('tape')
         gsap.to(inner, { scale: 1.16, rotation: gsap.utils.random(-9, 9), duration: 0.2, ease: 'back.out(3)' })
       }),
-      onRelease: contextSafe!(function (this: Draggable) {
+      onRelease: contextSafe(function (this: Draggable) {
         gsap.to(inner, { scale: 1, rotation: 0, duration: 0.8, ease: 'elastic.out(1.2,.35)' })
         if (!this.isThrowing) land()
       }),
