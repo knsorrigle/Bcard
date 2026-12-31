@@ -1,9 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Sprite } from './art/Sprite'
 import { Buddy } from './components/Buddy'
 import { ClickSpark } from './components/ClickSpark'
 import { Menu } from './components/Menu'
 import { ScrollEngine, ScrollRefresh } from './components/ScrollEngine'
+import { startCounting } from './lib/count'
 import { SiteProvider } from './lib/site'
 import { Card } from './sections/Card'
 import { Computer } from './sections/Computer'
@@ -21,6 +22,7 @@ import { Work } from './sections/Work'
 export function App() {
   // The hero builds its entrance paused. The intro plays it as it leaves.
   const entrance = useRef<gsap.core.Timeline>(null)
+  useEffect(startCounting, [])
   return (
     <SiteProvider>
       <ScrollEngine />

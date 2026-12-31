@@ -17,6 +17,10 @@ Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. 
 - `src/lib/` GSAP setup, the one Lenis instance, looping motion, site state (toast, copy, form choice, business name), sound, balloons, sticker peel, panel print-in
 - `src/sections/projects.ts` every project's facts and comic captions. Only facts from his own project pages.
 - `src/components/lanyard/` the 3D card on a strap. Desktop with a mouse only, loaded when the section is near. Physics from React Bits, its licence sits next to it. The CSS card in `Card.tsx` is the phone version and the fallback.
+- `api/message.ts` the form's function on Vercel: checks, limits, then emails through Resend. `npm run dev` runs it too. It needs `RESEND_API_KEY`, which never goes in git
+- `src/lib/message.ts` the form's options, rules and wording, shared by the page and the function. Imports from `api/` end in `.js`
+- `src/lib/count.ts` the three things that get counted, on Vercel only
+- `public/rohith-a.vcf` the contact card behind "Save contact". Same details as the QR code, plus Nog as the photo
 - `src/fonts/` the three fonts, Latin only, served from here
 - `src/styles.css` all styles, tokens on `:root`
 - `PROMPT.md` the build brief for the next version

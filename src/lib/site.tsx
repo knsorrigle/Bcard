@@ -1,4 +1,5 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { count } from './count'
 import { EMAIL } from './env'
 
 type Site = {
@@ -49,6 +50,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       try {
         await navigator.clipboard.writeText(text)
         toast(done)
+        if (text === EMAIL) count('email-copied')
       } catch {
         toast(`Copy blocked here. It's ${EMAIL}`)
       }
