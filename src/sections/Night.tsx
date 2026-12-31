@@ -45,10 +45,11 @@ export function Night() {
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: root.current,
-            start: 'top top',
+            // The first part of the pin belongs to the tunnel that ends on this rooftop.
+            start: () => `top+=${innerHeight * 1.35} top`,
             end: 'bottom bottom',
             scrub: 0.5,
-            onUpdate: ({ progress: p }) => speak(p < 0.18 ? 0 : p < 0.4 ? 1 : 2),
+            onUpdate: ({ progress: p }) => speak(p < 0.14 ? 0 : p < 0.28 ? 1 : 2),
           },
         })
         .fromTo('#stars', { y: 0 }, { y: -150, duration: 1 }, 0)
@@ -64,19 +65,21 @@ export function Night() {
           sky,
           { scale: 0, svgOrigin: '720 700' },
           { scale: 1, duration: 0.34, stagger: { each: 0.022, from: 'end' }, ease: 'power2.out' },
-          0.1,
+          0.05,
         )
         // The city goes to bed one window at a time.
         .to(
           gsap.utils.shuffle(all<SVGRectElement>('.lit')),
-          { opacity: 0, duration: 0.004, stagger: { amount: 0.42 } },
+          { opacity: 0, duration: 0.004, stagger: { amount: 0.36 } },
           0.03,
         )
-        .fromTo('#nn', { '--on': 1 }, { '--on': 0, duration: 0.16 }, 0.24)
-        .to('#beam', { autoAlpha: 0, duration: 0.16 }, 0.24)
+        .fromTo('#nn', { '--on': 1 }, { '--on': 0, duration: 0.16 }, 0.18)
+        .to('#beam', { autoAlpha: 0, duration: 0.16 }, 0.18)
         .fromTo('#far', { y: 90 }, { y: -10, duration: 1 }, 0)
         .fromTo('#near', { y: 140 }, { y: 0, duration: 1 }, 0)
         .fromTo('#nn', { y: 30 }, { y: -26, scale: 1.08, transformOrigin: '50% 100%', duration: 1 }, 0)
+        // The camera that came down the tunnel is still creeping in.
+        .fromTo('.stage>svg', { '--push': 1 }, { '--push': 1.12, duration: 1 }, 0)
         .to(
           '#planet',
           {
@@ -84,7 +87,7 @@ export function Night() {
             duration: 0.36,
             ease: 'power1.inOut',
           },
-          0.48,
+          0.33,
         )
 
       // Whatever is on that laptop, it changes a lot.
@@ -104,7 +107,7 @@ export function Night() {
       ref={root}
       id="night"
       className="scene"
-      style={{ '--len': 300 }}
+      style={{ '--len': 400 }}
       aria-label="Nog working late on a Bangalore rooftop"
     >
       <div className="stage">

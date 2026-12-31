@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { canMove } from '../lib/env'
 import { ScrollTrigger, useGSAP } from '../lib/gsap'
 import { measureTapes, startTapes } from '../lib/loops'
+import { restFarSections } from '../lib/rest'
 import { scrollToTarget, startLenis } from '../lib/scroll'
 import { useSite } from '../lib/site'
 import { later } from '../lib/useScene'
@@ -40,11 +41,16 @@ export function ScrollRefresh() {
         ScrollTrigger.refresh()
       }
       // Behind every scene that is still waiting its turn.
-      const cancel = later(refresh)
+      let stopResting: (() => void) | undefined
+      const cancel = later(() => {
+        refresh()
+        stopResting = restFarSections()
+      })
       const onLoad = () => void later(refresh)
       addEventListener('load', onLoad)
       return () => {
         cancel()
+        stopResting?.()
         removeEventListener('load', onLoad)
       }
     },

@@ -47,7 +47,7 @@ export function Work() {
   const drive = useRef<gsap.core.Tween>(null)
   const comic = useRef<ComicHandle>(null)
 
-  useHeadingReveal(heading)
+  useHeadingReveal(heading, 'right')
   useScene(
     () => {
       if (!canMove()) return
@@ -56,9 +56,41 @@ export function Work() {
         (panel) => panel.getBoundingClientRect().top > innerHeight,
       )
       const unprint = unseen.map(printIn)
+      // The panels whip in from the right and slow down to exactly the speed the strip runs at from here on.
+      const ride = strip.current!.parentElement
+      const speed = 1.1
+      const whip = (p: number) => 1 - ((1 - p) * innerHeight + (1 - p) ** 2 * innerWidth * speed) / far()
+      const far = () => innerHeight + innerWidth * speed
+      gsap.from(ride, {
+        x: far,
+        ease: whip,
+        scrollTrigger: {
+          trigger: root.current,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: 0.35,
+          invalidateOnRefresh: true,
+        },
+      })
+      // The strip only hangs straight once the section fills the screen, so the keyboard takes the page there.
+      const section = root.current!
+      const settle = (e: FocusEvent) => {
+        const focused = e.target as HTMLElement
+        const panel = focused.closest<HTMLElement>('.pn')
+        const sideways = document.documentElement.classList.contains('hz')
+        if (!focused.matches(':focus-visible') || focused.closest('dialog') || (panel && sideways)) return
+        if (section.getBoundingClientRect().top > 0) scrollToTarget(section, { duration: 0.5 })
+        if (!panel) return
+        // After the browser has done its own scrolling.
+        requestAnimationFrame(() => {
+          const row = strip.current!
+          const edge = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft)
+          row.scrollTo({ left: row.scrollLeft + panel.getBoundingClientRect().left - edge })
+        })
+      }
+      section.addEventListener('focusin', settle)
       const mm = gsap.matchMedia()
       mm.add('(min-width:900px) and (min-height:560px)', () => {
-        const section = root.current!
         const row = strip.current!
         const html = document.documentElement
         const scenes = section.querySelectorAll('.pn .im')
@@ -81,8 +113,32 @@ export function Work() {
         })
         drive.current = tween
 
+        // Past the last panel the strip lets go and leaves the way it was heading.
+        gsap.fromTo(
+          ride,
+          { x: 0 },
+          {
+            x: () => -innerHeight - innerWidth * 0.6,
+            ease: (p) => (p * innerHeight + p * p * innerWidth * 0.6) / (innerHeight + innerWidth * 0.6),
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: section,
+              start: 'bottom bottom',
+              end: 'bottom top',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
+
         const skew = gsap.quickTo(scenes, 'skewX', { duration: 0.4, ease: 'power3' })
-        const lean = () => void skew(gsap.utils.clamp(-7, 7, scrollVelocity() * -0.12))
+        let leaning = 0
+        const lean = () => {
+          const next = gsap.utils.clamp(-7, 7, scrollVelocity() * -0.12)
+          if (next === leaning || section.classList.contains('far')) return
+          leaning = next
+          skew(next)
+        }
         gsap.ticker.add(lean)
 
         // Tabbing to a panel scrolls the page to where that panel is on screen.
@@ -93,8 +149,9 @@ export function Work() {
           const { left, right } = button.getBoundingClientRect()
           if (!panel || !button.matches(':focus-visible') || (left > 0 && right < innerWidth)) return
           const { start, end } = tween.scrollTrigger!
-          row.parentElement!.scrollLeft = 0
-          const at = Math.min(1, (panel.offsetLeft / distance()) * 0.9)
+          row.closest('.strip')!.scrollLeft = 0
+          const first = (row.firstElementChild as HTMLElement).offsetLeft
+          const at = Math.min(1, ((panel.offsetLeft - first) / distance()) * 0.9)
           scrollToTarget(start + (end - start) * at, { duration: 0.5 })
         }
         row.addEventListener('focusin', onFocus)
@@ -110,6 +167,7 @@ export function Work() {
         }
       })
       return () => {
+        section.removeEventListener('focusin', settle)
         mm.revert()
         unprint.forEach((stop) => stop())
       }
@@ -152,10 +210,12 @@ export function Work() {
           </div>
         </div>
         <div className="strip">
-          <div ref={strip} id="sc" tabIndex={0} role="region" aria-label="Projects" onKeyDown={onKeyDown}>
-            {PROJECTS.map((p) => (
-              <Panel key={p.name} project={p} onOpen={(project, from) => comic.current!.open(project, from)} />
-            ))}
+          <div>
+            <div ref={strip} id="sc" tabIndex={0} role="region" aria-label="Projects" onKeyDown={onKeyDown}>
+              {PROJECTS.map((p) => (
+                <Panel key={p.name} project={p} onOpen={(project, from) => comic.current!.open(project, from)} />
+              ))}
+            </div>
           </div>
         </div>
       </div>

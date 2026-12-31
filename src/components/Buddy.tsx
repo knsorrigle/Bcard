@@ -46,8 +46,12 @@ export function Buddy() {
       const middle = innerHeight * 0.55
       let id = ''
       for (const key in LINES) {
-        const box = document.getElementById(key)!.getBoundingClientRect()
-        if (box.top < middle && box.bottom > middle) id = key
+        // Sections overlap where one turns into the next. The first one that has not left yet has the floor.
+        const section = document.getElementById(key)!
+        const box = section.getBoundingClientRect()
+        const here = box.top < middle && box.bottom > middle && !section.classList.contains('past')
+        // The card lies on top of the computer for a whole screen, so it takes over as soon as it has arrived.
+        if (here && (!id || (key === 'card' && box.top < innerHeight * 0.3))) id = key
       }
       // The hero has its own button on wide screens. Two on one screen is begging.
       if (id === 'top' && heroButton.getBoundingClientRect().bottom > 0) id = ''
@@ -69,12 +73,21 @@ export function Buddy() {
       // "hire me" stays up. Everything else is a passing remark.
       if (id !== 'top') talk.to(text, { scale: 0, duration: 0.25, ease: 'back.in(2)' }, '+=2.4')
     }
-    addEventListener('scroll', look, { passive: true })
+    // Measuring every section is slow, and nobody minds a remark that is a tenth of a second late.
+    let waiting = 0
+    const onScroll = () => {
+      waiting ||= window.setTimeout(() => {
+        waiting = 0
+        look()
+      }, 100)
+    }
+    addEventListener('scroll', onScroll, { passive: true })
     addEventListener('resize', look)
     look()
     return () => {
       talk?.kill()
-      removeEventListener('scroll', look)
+      clearTimeout(waiting)
+      removeEventListener('scroll', onScroll)
       removeEventListener('resize', look)
     }
   }, [])

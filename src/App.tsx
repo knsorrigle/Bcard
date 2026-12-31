@@ -14,13 +14,13 @@ import { Intro } from './sections/Intro'
 import { Manifesto } from './sections/Manifesto'
 import { Night } from './sections/Night'
 import { Podium } from './sections/Podium'
+import { Rush } from './sections/Rush'
 import { Services } from './sections/Services'
 import { Talk } from './sections/Talk'
-import { Tapes } from './sections/Tapes'
 import { Work } from './sections/Work'
 
 export function App() {
-  // The hero builds its entrance paused. The intro plays it as it leaves.
+  // The hero builds its entrance paused. The intro plays it as it leaves, and the end of the page plays it again.
   const entrance = useRef<gsap.core.Timeline>(null)
   useEffect(startCounting, [])
   return (
@@ -30,8 +30,10 @@ export function App() {
       <Intro onLeave={() => entrance.current?.play()} />
       <div id="grain" aria-hidden="true" />
       <main>
-        <Hero entrance={entrance} />
-        <Tapes />
+        <div className="take">
+          <Hero entrance={entrance} />
+          <Rush />
+        </div>
         <Night />
         <Manifesto />
         <Computer />
@@ -41,7 +43,7 @@ export function App() {
         <Podium />
         <Talk />
       </main>
-      <Footer />
+      <Footer onAgain={() => entrance.current?.restart()} />
       <Buddy />
       <Menu />
       <ClickSpark />

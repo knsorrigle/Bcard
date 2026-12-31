@@ -16,6 +16,9 @@ Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. 
 - `src/art/` every drawing in its own file. `Sprite.tsx` mounts the shared ones once, and `<use href="#id">` reuses them. `generated.ts` is the art drawn by code: one seed, fixed order.
 - `src/lib/` GSAP setup, the one Lenis instance, looping motion, site state (toast, copy, form choice, business name), sound, balloons, sticker peel, panel print-in
 - `src/sections/projects.ts` every project's facts and comic captions. Only facts from his own project pages.
+- `src/art/pixels.ts` fat pixel lettering traced from a grid. `PixelTitle.tsx`, `Banners.tsx` and the speech bubbles are made with it
+- `src/sections/Rush.tsx` the one camera move over the hero, the tunnel (`src/art/Tunnel.tsx`) and the rooftop. All three are pinned on top of each other
+- `src/lib/hit.ts` the impact frame, `src/lib/again.ts` the loop from "Run it back", `src/lib/rest.ts` puts far sections to sleep
 - `src/components/lanyard/` the 3D card on a strap. Desktop with a mouse only, loaded when the section is near. Physics from React Bits, its licence sits next to it. The CSS card in `Card.tsx` is the phone version and the fallback.
 - `api/message.ts` the form's function on Vercel: checks, limits, then emails through Resend. `npm run dev` runs it too. It needs `RESEND_API_KEY`, which never goes in git
 - `src/lib/message.ts` the form's options, rules and wording, shared by the page and the function. Imports from `api/` end in `.js`
@@ -33,6 +36,11 @@ Vite, React and TypeScript. `npm run dev` to work, `npm run build` for `dist/`. 
 - Nog is the mascot: black hole head, pink accretion ring, deadpan eyes, pink hoodie. He is always unimpressed.
 
 ## Motion
+- The page is one flow edit: the camera never stops, and each scene leaves in the direction the next one arrives. No scene may start with an empty colour.
+- Pinned scenes last 3 screens at most, and the tunnel and the rooftop share theirs.
+- Sections far from the screen get `.far`: not drawn, loops paused, height kept. A section's bottom margin must sit on the section itself, not leak out of a child, or its neighbours jump.
+- `will-change` only while something moves. On something that scales up it keeps the biggest size in memory, and the browser starts dropping backgrounds.
+- Nothing draws to a canvas while the page scrolls. `printIn` draws its frames ahead.
 - Pinned scenes are a tall `.scene` with a sticky `.stage` (`--len` = height in svh). Do not use ScrollTrigger `pin`.
 - Motion goes in `useScene` (below the first screen, set up in turn so phones stay responsive) or `useGSAP` (hero and intro), with a scope, behind `canMove()`. Return a cleanup for listeners and tickers.
 - Inside a scope, string selectors only find children. Use the ref for the section itself.

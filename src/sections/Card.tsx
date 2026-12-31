@@ -37,7 +37,7 @@ export function Card() {
           y: 0,
           scale: 1,
           ease: 'power2.out',
-          scrollTrigger: { trigger, start: 'top 60%', end: 'top -5%', scrub: 0.8 },
+          scrollTrigger: { trigger, start: 'top 88%', end: 'top 5%', scrub: 0.6 },
         },
       )
       // It bleeds in from the corner once the corner is on screen, so its flat side never shows.
@@ -52,7 +52,25 @@ export function Card() {
           scrollTrigger: { trigger, start: 'top 12%', end: 'top -30%', scrub: 0.4 },
         },
       )
+      // The flood is a flat colour, so the contents run ahead of their section to fill it, then wait for it to catch up.
+      gsap
+        .timeline({
+          scrollTrigger: { trigger, start: 'top bottom', end: 'top top', scrub: 0.35, invalidateOnRefresh: true },
+        })
+        .fromTo(trigger, { '--rise': '0svh' }, { '--rise': '-40svh', duration: 0.42, ease: 'sine.out' })
+        .to(trigger, { '--rise': '0svh', duration: 0.58, ease: 'sine.inOut' })
       gsap.fromTo('.b2', { y: 160 }, { y: -90, ease: 'none', scrollTrigger: passing })
+      // It leaves sideways, picking up speed, and the projects come in the same way.
+      // A variable, because the card on its strap is not in the page yet.
+      gsap.fromTo(
+        trigger,
+        { '--away': '0px' },
+        {
+          '--away': () => -innerWidth * 1.1 + 'px',
+          ease: 'power2.in',
+          scrollTrigger: { trigger, start: 'bottom 72%', end: 'bottom top', scrub: 0.35, invalidateOnRefresh: true },
+        },
+      )
     },
     { scope: root },
   )

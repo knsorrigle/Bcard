@@ -52,17 +52,19 @@ export function Services() {
   const peek = useRef<HTMLDivElement>(null)
   const { setNeed } = useSite()
 
-  useHeadingReveal(heading)
+  useHeadingReveal(heading, 'right')
   useScene(
     (_, contextSafe) => {
       if (!canMove()) return
-      gsap.from('.sv span', {
-        xPercent: -25,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.09,
-        ease: 'back.out(1.6)',
-        scrollTrigger: { trigger: '.sv', start: 'top 85%' },
+      // The projects left to the left, so the list comes in from the right.
+      gsap.utils.toArray<HTMLElement>('.sv').forEach((row) => {
+        gsap.from(row.children, {
+          x: () => innerWidth,
+          skewX: -24,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: row, start: 'top 104%', end: 'top 66%', scrub: 0.3, invalidateOnRefresh: true },
+        })
       })
       if (!finePointer()) return
 

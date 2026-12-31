@@ -4,8 +4,11 @@ import { gsap, SplitText } from './gsap'
 import { useSite } from './site'
 import { useScene } from './useScene'
 
-/** Section headings flip up letter by letter when they arrive. */
-export function useHeadingReveal(heading: RefObject<HTMLElement | null>) {
+/**
+ * Section headings arrive letter by letter. They come from below, or from the right in the part of the page where
+ * everything is already moving left.
+ */
+export function useHeadingReveal(heading: RefObject<HTMLElement | null>, from: 'below' | 'right' = 'below') {
   const { fontsReady } = useSite()
   useScene(
     () => {
@@ -16,12 +19,11 @@ export function useHeadingReveal(heading: RefObject<HTMLElement | null>) {
       const title = text.closest('h2')!
       title.setAttribute('aria-label', (title.textContent ?? '').replace(/\s+/g, ' ').trim())
       gsap.from(split.chars, {
-        yPercent: 110,
-        rotation: 12,
+        ...(from === 'right' ? { x: () => innerWidth * 0.5, skewX: -40 } : { yPercent: 110, rotation: 12 }),
         opacity: 0,
         duration: 0.7,
         stagger: 0.025,
-        ease: 'back.out(1.8)',
+        ease: from === 'right' ? 'back.out(1.1)' : 'back.out(1.8)',
         scrollTrigger: { trigger: text, start: 'top 86%' },
       })
     },

@@ -425,6 +425,9 @@ export default function Lanyard({ slot, qrUp, onFlip, onReady, onFail }: Props) 
         { threshold: [0, 0.4] },
       )
       watch.observe(box)
+      // The first picture is the slow one: shaders to build, textures to send. Get it over with while nobody looks.
+      renderer.render(scene, camera)
+      renderer.clear()
       props.current.onReady()
 
       return () => {

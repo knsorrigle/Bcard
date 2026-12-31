@@ -33,11 +33,11 @@ export function addLoop(loop: gsap.core.Animation, home: Element) {
   }
 }
 
-type Tape = { el: HTMLElement; speed: number; x: number; width: number }
+type Tape = { el: HTMLElement; home: Element | null; speed: number; x: number; width: number }
 const tapes = new Set<Tape>()
 
 export function addTape(el: HTMLElement, speed: number) {
-  const tape: Tape = { el, speed, x: 0, width: 0 }
+  const tape: Tape = { el, home: el.closest('section, footer'), speed, x: 0, width: 0 }
   tapes.add(tape)
   return () => void tapes.delete(tape)
 }
@@ -54,7 +54,7 @@ export function startTapes() {
     boost += (Math.min(Math.abs(v), 60) * 0.16 - boost) * 0.1
     if (!running) return
     for (const t of tapes) {
-      if (!t.width) continue
+      if (!t.width || t.home?.classList.contains('far')) continue
       t.x -= (t.speed * dir * (1 + boost) * Math.min(dt, 50)) / 1000
       t.x = ((t.x % t.width) - t.width) % t.width
       t.el.style.transform = `translate3d(${t.x}px,0,0) skewX(${(-dir * boost * 2.2).toFixed(2)}deg)`
