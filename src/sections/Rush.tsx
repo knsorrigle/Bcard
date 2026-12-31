@@ -3,6 +3,7 @@ import { Tunnel } from '../art/Tunnel'
 import { canMove } from '../lib/env'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 import { addLoop } from '../lib/loops'
+import { scrollToTarget } from '../lib/scroll'
 import { useScene } from '../lib/useScene'
 
 /** Size of the far end of the tunnel next to its mouth. Must match --far in the styles. */
@@ -74,7 +75,7 @@ export function Rush() {
         const open = clamp(0, 1, dive * 9)
         const inside = dive >= 1
 
-        hero.style.visibility = inside ? 'hidden' : ''
+        hero.classList.toggle('past', inside)
         hero.style.transform = dive ? `translate(${x - at.x}px,${y - at.y}px) scale(${zoom})` : ''
         // He stands closer to the camera than the letters, so he leaves first.
         nog.style.scale = String(zoom ** 0.4)
@@ -97,6 +98,13 @@ export function Rush() {
           el.style.transform = upright ? `translate3d(0,${step}px,0)` : `translate3d(${step}px,0,0)`
         }
       }
+
+      // Tabbing back into the hero has to bring it back.
+      const onFocus = (e: FocusEvent) => {
+        const low = (e.target as Element).closest('.say')
+        if (camera.dive) scrollToTarget(low ? section.offsetTop : 0, { duration: 0.6 })
+      }
+      hero.addEventListener('focusin', onFocus)
 
       measure()
       ScrollTrigger.addEventListener('refreshInit', measure)
@@ -123,6 +131,8 @@ export function Rush() {
       const stop = addLoop(idle, section)
       return () => {
         stop()
+        hero.removeEventListener('focusin', onFocus)
+        hero.classList.remove('past')
         ScrollTrigger.removeEventListener('refreshInit', measure)
         for (const el of [hero, nog, stage, night, sky, tunnel]) el.removeAttribute('style')
       }

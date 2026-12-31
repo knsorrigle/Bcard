@@ -54,11 +54,16 @@ export function Card() {
       )
       gsap.fromTo('.b2', { y: 160 }, { y: -90, ease: 'none', scrollTrigger: passing })
       // It leaves sideways, picking up speed, and the projects come in the same way.
-      gsap.to('.t,.c,.hang', {
-        x: () => -innerWidth * 1.1,
-        ease: 'power2.in',
-        scrollTrigger: { trigger, start: 'bottom 72%', end: 'bottom top', scrub: 0.35, invalidateOnRefresh: true },
-      })
+      // A variable, because the card on its strap is not in the page yet.
+      gsap.fromTo(
+        trigger,
+        { '--away': '0px' },
+        {
+          '--away': () => -innerWidth * 1.1 + 'px',
+          ease: 'power2.in',
+          scrollTrigger: { trigger, start: 'bottom 72%', end: 'bottom top', scrub: 0.35, invalidateOnRefresh: true },
+        },
+      )
     },
     { scope: root },
   )

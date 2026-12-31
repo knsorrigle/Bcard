@@ -54,7 +54,7 @@ export function Computer() {
       const camera = { back: 0 }
       const backOut = () => {
         const { back } = camera
-        page.style.visibility = back === 1 ? 'hidden' : ''
+        page.classList.toggle('past', back === 1)
         if (back === 0 || back === 1) {
           page.style.transform = page.style.clipPath = ''
           return
@@ -124,6 +124,7 @@ export function Computer() {
       return () => {
         ScrollTrigger.removeEventListener('refreshInit', measure)
         page.removeAttribute('style')
+        page.classList.remove('past')
       }
     },
     { scope: root },
@@ -134,6 +135,13 @@ export function Computer() {
     if (!canMove()) return
     const { top, height } = root.current!.getBoundingClientRect()
     scrollToTarget(scrollY + top + ((height - innerHeight) * (BACK + 0.5)) / (BACK + 1), { duration: 1.6 })
+  }
+
+  // Reached with the keyboard, the form may still be under the shrinking page.
+  const onFocus = () => {
+    const { top, height } = root.current!.getBoundingClientRect()
+    const clear = scrollY + top + (height - innerHeight) * ((BACK + 0.04) / (BACK + 1))
+    if (canMove() && scrollY < clear) scrollToTarget(clear, { duration: 0.5 })
   }
 
   return (
@@ -150,7 +158,7 @@ export function Computer() {
         <div className="tt">
           <h2 id="t1">Your website right now</h2>
           <h2 id="t2">Your website after me</h2>
-          <form id="biz" onSubmit={onSubmit}>
+          <form id="biz" onSubmit={onSubmit} onFocus={onFocus}>
             <label htmlFor="biz-name">What's your business called?</label>
             <input
               id="biz-name"

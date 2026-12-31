@@ -638,6 +638,8 @@ svg {
 .mo #tapes {
   margin-top: var(--over, -100svh);
   z-index: 2;
+  /* It lies over the hero, and the hero has the buttons. */
+  pointer-events: none;
 }
 .mo #night {
   /* as much as the tunnel is long */
@@ -970,6 +972,11 @@ html:not(.mo) #planet {
   height: 0;
   margin: 46svh auto 0;
 }
+/* a scene the camera has already gone through: still there for the keyboard, not for the eye */
+.past {
+  opacity: 0;
+  pointer-events: none;
+}
 /* the ink that takes the end of the page back to the start */
 .drain {
   position: fixed;
@@ -1143,6 +1150,9 @@ html:not(.mo) #bg2 {
 #card > .c {
   position: relative;
   z-index: 2;
+}
+#card > :is(.t, .c, .hang) {
+  translate: var(--away, 0) 0;
 }
 .stk {
   color: var(--p);
@@ -1943,6 +1953,10 @@ html:not(.mo) #bg2 {
   50% {
     opacity: 0;
   }
+}
+/* Text that flies in is painted once and then moved. */
+.mo :is(.sv > *, .fr, .fr > svg, .inf) {
+  will-change: transform;
 }
 /* printer's marks in the corners */
 .crop {
