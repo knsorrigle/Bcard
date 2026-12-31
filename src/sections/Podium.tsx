@@ -76,7 +76,7 @@ export function Podium() {
           root.current!.querySelector<HTMLElement>('.nc')!.removeAttribute('style')
         }, '+=1.4')
       gsap.set('.cl', { y: 440, transformOrigin: '50% 100%' })
-      gsap.set('.cs path', { transformOrigin: '50% 50%', scale: 0 })
+      gsap.set('.cs path', { svgOrigin: '160 226', scale: 0 })
       gsap.set('.hh', { transformOrigin: '50% 80%' })
       gsap.set('.nc', { '--px': '0px', '--py': '-3px' })
       ScrollTrigger.create({ trigger: '.wn>div:last-child', start: 'top 72%', once: true, onEnter: () => climb.play() })

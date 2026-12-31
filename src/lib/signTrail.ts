@@ -2,15 +2,14 @@ import { gsap } from './gsap'
 import { play } from './sound'
 
 const NS = 'http://www.w3.org/2000/svg'
+/** Where each letter starts on the baseline of the drawing, and where the word ends. */
+const STARTS = [0, 860, 1210, 1530, 1760, 2070, 2430, 2620, 2900, 3270]
 /** Enough for five signatures. After that the oldest letters fade out. */
 const MOST = 45
 
 /** Hold and drag, and the signature writes itself along the line. Let go and it goes home. */
 export function signTrail(area: HTMLElement, signature: SVGSVGElement, paper: SVGSVGElement) {
   const letters = [...signature.querySelectorAll('path')]
-  const boxes = letters.map((l) => l.getBBox())
-  // The letters are joined up, so each one is as wide as the distance to the next.
-  const widths = boxes.map((b, i) => (boxes[i + 1] ? boxes[i + 1].x - b.x : b.width))
 
   let line: { x: number; y: number; at: number }[] = []
   let next = 0
@@ -30,7 +29,7 @@ export function signTrail(area: HTMLElement, signature: SVGSVGElement, paper: SV
 
   const write = (k: number) => {
     const i = written % letters.length
-    const width = widths[i] * k
+    const width = (STARTS[i + 1] - STARTS[i]) * k
     if (line.at(-1)!.at < next + width) return false
     const from = along(next)
     const to = along(next + width)
@@ -41,7 +40,7 @@ export function signTrail(area: HTMLElement, signature: SVGSVGElement, paper: SV
     // The line runs through the middle of the small letters.
     g.setAttribute(
       'transform',
-      `translate(${from.x} ${from.y}) rotate(${turn}) scale(${k}) translate(${-boxes[i].x} 120)`,
+      `translate(${from.x} ${from.y}) rotate(${turn}) scale(${k}) translate(${-STARTS[i]} 120)`,
     )
     g.append(path)
     paper.append(g)
